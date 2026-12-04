@@ -88,30 +88,32 @@
         </a>
 
         <!-- Navegação Centro/Direita + Botões -->
-        <div class="flex items-center gap-3 lg:gap-6">
-          <nav aria-label="Navegação principal" class="hidden lg:flex items-center gap-1">
-            <a href="#inicio" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Início</a>
-            <a href="#sobre" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Sobre Nós</a>
-            <a href="#leitura-do-mes" class="nav-leitura-link px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Leitura do Mês</a>
-            <a href="#eventos" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Eventos</a>
-            <a href="#estante" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Nossa Estante</a>
+        <div class="flex items-center gap-2 lg:gap-4">
+          <nav aria-label="Navegação principal" class="hidden xl:flex items-center gap-0.5">
+            <a href="#inicio" class="px-2.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 whitespace-nowrap transition">Início</a>
+            <a href="#sobre" class="px-2.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 whitespace-nowrap transition">Sobre Nós</a>
+            <a href="#leitura-do-mes" class="nav-leitura-link px-2.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 whitespace-nowrap transition">Leitura do Mês</a>
+            <a href="#eventos" class="px-2.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 whitespace-nowrap transition">Eventos</a>
+            <a href="#estante" class="px-2.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 whitespace-nowrap transition">Nossa Estante</a>
+            <a href="#galeria" class="px-2.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 whitespace-nowrap transition">Galeria</a>
+            <a href="#contato" class="px-2.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 whitespace-nowrap transition">Contato</a>
           </nav>
 
           <!-- Dois botões lado a lado: Acesso Restrito (branco) + Admin (borda branca) -->
-          <div class="hidden sm:flex items-center gap-2.5">
-            <button id="btn-nav-admin" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-brand-beige text-[#1B4329] text-xs font-bold shadow-sm transition">
+          <div class="hidden sm:flex items-center gap-2 shrink-0">
+            <button id="btn-nav-admin" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-brand-beige text-[#1B4329] text-xs font-bold shadow-sm whitespace-nowrap transition">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
               <span id="nav-admin-text">Acesso Restrito</span>
             </button>
-            <button id="btn-nav-admin-secondary" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/80 hover:bg-white/12 text-white text-xs font-semibold transition">
+            <button id="btn-nav-admin-secondary" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-white/80 hover:bg-white/12 text-white text-xs font-semibold whitespace-nowrap transition">
               <span>Admin</span>
             </button>
           </div>
 
           <!-- Botão Mobile Menu -->
-          <button id="btn-mobile-menu" type="button" aria-label="Abrir menu de navegação" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-white hover:bg-white/10 transition">
+          <button id="btn-mobile-menu" type="button" aria-label="Abrir menu de navegação" aria-expanded="false" class="xl:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-white hover:bg-white/10 transition">
             <svg id="icon-menu-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
@@ -124,13 +126,15 @@
     </div>
 
     <!-- Menu Mobile -->
-    <div id="mobile-menu" class="hidden lg:hidden border-t border-white/15 bg-[#163822] shadow-lg">
+    <div id="mobile-menu" class="hidden xl:hidden border-t border-white/15 bg-[#163822] shadow-lg">
       <nav aria-label="Navegação móvel" class="px-4 py-4 space-y-1">
         <a href="#inicio" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">Início</a>
         <a href="#sobre" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">Sobre Nós</a>
         <a href="#leitura-do-mes" class="mobile-nav-link nav-leitura-link block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">Leitura do Mês</a>
         <a href="#eventos" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">Eventos</a>
         <a href="#estante" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">Nossa Estante</a>
+        <a href="#galeria" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">Galeria</a>
+        <a href="#contato" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">Contato</a>
         <div class="pt-3 mt-2 border-t border-white/10 flex items-center gap-2 sm:hidden">
           <button type="button" data-open-admin class="flex-1 py-2.5 px-4 rounded-full bg-white text-[#1B4329] text-xs font-bold text-center">
             Acesso Restrito
@@ -155,14 +159,21 @@
               <h2 class="font-serif text-2xl font-bold mt-0.5">Painel Administrativo</h2>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" data-admin-tab="leitura" class="admin-tab-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
+              <button type="button" data-admin-tab="leitura" class="admin-tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
                 Leitura do Mês
               </button>
-              <button type="button" data-admin-tab="eventos" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
+              <button type="button" data-admin-tab="eventos" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
                 Eventos
               </button>
-              <button type="button" data-admin-tab="estante" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
+              <button type="button" data-admin-tab="estante" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
                 Nossa Estante
+              </button>
+              <button type="button" data-admin-tab="galeria" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
+                Galeria de Fotos
+              </button>
+              <button type="button" data-admin-tab="mensagens" class="admin-tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
+                <span>Mensagens</span>
+                <span id="admin-mensagens-unread-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-300 text-[#1B4329] text-[10px] font-extrabold leading-none">0</span>
               </button>
             </div>
           </div>
@@ -237,9 +248,8 @@
                       <label for="evento-categoria" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Categoria *</label>
                       <select id="evento-categoria" name="categoria" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition">
                         <option value="Encontro Mensal">Encontro Mensal</option>
-                        <option value="Papo Xibé">Papo Xibé</option>
-                        <option value="Diálogos">Diálogos</option>
-                        <option value="Circuito do Livro">Circuito do Livro</option>
+                        <option value="Diálogos Literários">Diálogos Literários</option>
+                        <option value="Participação / Convidado">Participação / Convidado</option>
                       </select>
                     </div>
                     <div>
@@ -332,6 +342,69 @@
                     <p class="text-sm text-brand-muted bg-brand-beige rounded-xl p-4">Carregando acervo...</p>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- ABA 4: Galeria de Fotos -->
+            <div id="admin-tab-galeria" class="admin-tab-content hidden">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <form id="form-nova-foto" class="lg:col-span-6 space-y-4">
+                  <h3 class="font-serif text-xl font-bold text-brand-dark">Adicionar Foto à Galeria</h3>
+                  <div>
+                    <label for="foto-titulo" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Título / Legenda *</label>
+                    <input id="foto-titulo" name="titulo" type="text" required placeholder="Ex: Roda de conversa do Encontro Mensal na Biblioteca" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="foto-data" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Data do Evento *</label>
+                      <input id="foto-data" name="data" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                    <div>
+                      <label for="foto-url" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">URL da Imagem *</label>
+                      <input id="foto-url" name="imagemUrl" type="url" required placeholder="https://exemplo.com/foto-evento.jpg" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                  </div>
+
+                  <!-- Prévia da foto -->
+                  <div class="rounded-2xl bg-brand-beige/75 border border-brand-dark/10 p-3 flex items-center gap-4">
+                    <div class="w-24 aspect-[4/3] rounded-xl overflow-hidden bg-brand-dark/10 shrink-0 border border-brand-dark/10">
+                      <img id="admin-foto-preview" src="" alt="Prévia da foto da galeria" class="w-full h-full object-cover" />
+                    </div>
+                    <p class="text-xs text-brand-muted leading-relaxed">Cole o link direto de uma imagem hospedada (`.jpg`, `.png`, `.webp`) para visualizar a prévia antes de publicar na galeria.</p>
+                  </div>
+
+                  <button type="submit" id="btn-add-foto" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-dark hover:bg-brand-darkDeep text-white text-sm font-semibold shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Publicar Foto na Galeria
+                  </button>
+                </form>
+
+                <!-- Lista de Fotos no Firestore -->
+                <div class="lg:col-span-6">
+                  <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-serif text-xl font-bold text-brand-dark">Fotos Publicadas</h3>
+                    <span id="admin-galeria-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-beige text-brand-dark border border-brand-dark/10">0 fotos</span>
+                  </div>
+                  <div id="admin-galeria-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1 custom-scroll">
+                    <p class="text-sm text-brand-muted bg-brand-beige rounded-xl p-4">Carregando galeria...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ABA 5: Mensagens Recebidas -->
+            <div id="admin-tab-mensagens" class="admin-tab-content hidden">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="font-serif text-xl font-bold text-brand-dark">Mensagens Recebidas pelo Formulário</h3>
+                  <p class="text-xs text-brand-muted mt-0.5">Registros enviados pelos visitantes na seção Fale Conosco (`mensagens_contato`).</p>
+                </div>
+                <span id="admin-mensagens-count" class="text-xs font-semibold px-3 py-1 rounded-full bg-brand-beige text-brand-dark border border-brand-dark/10">0 mensagens</span>
+              </div>
+              <div id="admin-mensagens-list" class="space-y-3.5 max-h-[440px] overflow-y-auto pr-1 custom-scroll">
+                <p class="text-sm text-brand-muted bg-brand-beige rounded-xl p-4">Carregando mensagens...</p>
               </div>
             </div>
           </div>
@@ -479,67 +552,98 @@
     <!-- 3. SEÇÃO NOSSOS ENCONTROS & EVENTOS (FUNDO OFF-WHITE #F8F7F2) -->
     <section id="eventos" class="bg-[#F8F7F2] py-16 sm:py-20 scroll-mt-20">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Cabeçalho da Seção: Título à Esquerda + Filtros -->
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
-          <div>
-            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#1B4329] tracking-tight">
-              Nossos Encontros &amp; Eventos
-            </h2>
+        <!-- Título Geral da Seção -->
+        <div class="mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#A65B32]">Programação Literária</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#1B4329] tracking-tight mt-1">
+            Nossos Encontros &amp; Eventos
+          </h2>
+        </div>
+
+        <!-- ÁREA PRINCIPAL (DESTAQUE): Eventos Organizados pelo Clube -->
+        <div>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#1B4329]/12">
+            <div>
+              <h3 class="font-serif text-xl sm:text-2xl font-bold text-[#1B4329]">
+                Eventos Organizados pelo Clube
+              </h3>
+              <p class="text-xs sm:text-sm text-[#515D54] mt-0.5">
+                Nossas rodas de leitura mensais e encontros temáticos abertos à comunidade.
+              </p>
+            </div>
+
+            <!-- Filtros/Abas Rápidas -->
+            <div id="eventos-filtros" class="flex flex-wrap gap-2" role="group" aria-label="Filtrar eventos organizados pelo clube">
+              <button type="button" data-filter="Todos" class="filter-pill active px-4 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
+                Todos
+              </button>
+              <button type="button" data-filter="Encontro Mensal" class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
+                Encontros Mensais
+              </button>
+              <button type="button" data-filter="Diálogos Literários" class="filter-pill px-4 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
+                Diálogos Literários
+              </button>
+            </div>
           </div>
 
-          <!-- Filtros de Categoria -->
-          <div id="eventos-filtros" class="flex flex-wrap gap-2" role="group" aria-label="Filtrar eventos por categoria">
-            <button type="button" data-filter="Todos" class="filter-pill active px-3.5 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
-              Todos
-            </button>
-            <button type="button" data-filter="Encontro Mensal" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
-              Encontro Mensal
-            </button>
-            <button type="button" data-filter="Papo Xibé" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
-              Papo Xibé
-            </button>
-            <button type="button" data-filter="Diálogos" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
-              Diálogos
-            </button>
-            <button type="button" data-filter="Circuito do Livro" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
-              Circuito do Livro
-            </button>
+          <!-- Grid Principal dos Eventos Organizados pelo Clube -->
+          <div id="eventos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse">
+              <div class="h-36 bg-brand-beige"></div>
+              <div class="p-5 space-y-3">
+                <div class="h-5 w-4/5 bg-brand-beige rounded"></div>
+                <div class="h-4 w-3/5 bg-brand-beige rounded"></div>
+                <div class="h-7 w-2/3 bg-brand-beige rounded-full"></div>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse hidden sm:block">
+              <div class="h-36 bg-brand-beige"></div>
+              <div class="p-5 space-y-3">
+                <div class="h-5 w-4/5 bg-brand-beige rounded"></div>
+                <div class="h-4 w-3/5 bg-brand-beige rounded"></div>
+                <div class="h-7 w-2/3 bg-brand-beige rounded-full"></div>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse hidden lg:block">
+              <div class="h-36 bg-brand-beige"></div>
+              <div class="p-5 space-y-3">
+                <div class="h-5 w-4/5 bg-brand-beige rounded"></div>
+                <div class="h-4 w-3/5 bg-brand-beige rounded"></div>
+                <div class="h-7 w-2/3 bg-brand-beige rounded-full"></div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Grid Dinâmico de 4 Colunas -->
-        <div id="eventos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <!-- Skeletons iniciais (4 colunas) -->
-          <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse">
-            <div class="h-36 bg-brand-beige"></div>
-            <div class="p-5 space-y-3">
-              <div class="h-5 w-4/5 bg-brand-beige rounded"></div>
-              <div class="h-4 w-3/5 bg-brand-beige rounded"></div>
-              <div class="h-7 w-2/3 bg-brand-beige rounded-full"></div>
+        <!-- ÁREA SECUNDÁRIA (ESPAÇO À PARTE, MAIS DISCRETO): Participações & Eventos Convidados -->
+        <div id="eventos-convidados-section" class="mt-14 pt-8 border-t border-[#1B4329]/12">
+          <div class="rounded-3xl bg-[#EFECE1]/65 border border-[#1B4329]/10 p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-[#A65B32]/15 text-[#A65B32] flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+                  </svg>
+                </span>
+                <div>
+                  <h3 class="font-serif text-lg sm:text-xl font-bold text-[#1B4329]">
+                    Participações &amp; Eventos Convidados
+                  </h3>
+                  <p class="text-xs text-[#515D54]">
+                    Feiras, mesas-redondas e ações parceiras em que o LiterUFRA participa como convidado.
+                  </p>
+                </div>
+              </div>
+              <span class="w-fit text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-[#515D54] border border-[#1B4329]/10">
+                Agenda Parceira
+              </span>
             </div>
-          </div>
-          <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse hidden sm:block">
-            <div class="h-36 bg-brand-beige"></div>
-            <div class="p-5 space-y-3">
-              <div class="h-5 w-4/5 bg-brand-beige rounded"></div>
-              <div class="h-4 w-3/5 bg-brand-beige rounded"></div>
-              <div class="h-7 w-2/3 bg-brand-beige rounded-full"></div>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse hidden lg:block">
-            <div class="h-36 bg-brand-beige"></div>
-            <div class="p-5 space-y-3">
-              <div class="h-5 w-4/5 bg-brand-beige rounded"></div>
-              <div class="h-4 w-3/5 bg-brand-beige rounded"></div>
-              <div class="h-7 w-2/3 bg-brand-beige rounded-full"></div>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse hidden lg:block">
-            <div class="h-36 bg-brand-beige"></div>
-            <div class="p-5 space-y-3">
-              <div class="h-5 w-4/5 bg-brand-beige rounded"></div>
-              <div class="h-4 w-3/5 bg-brand-beige rounded"></div>
-              <div class="h-7 w-2/3 bg-brand-beige rounded-full"></div>
+
+            <div id="eventos-convidados-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white rounded-2xl p-4 border border-brand-dark/10 animate-pulse space-y-2">
+                <div class="h-4 w-2/3 bg-brand-beige rounded"></div>
+                <div class="h-3 w-1/2 bg-brand-beige rounded"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -678,6 +782,160 @@
         </div>
       </div>
     </section>
+
+    <!-- SEÇÃO GALERIA DE FOTOS & REGISTROS -->
+    <section id="galeria" class="py-16 sm:py-24 bg-[#EFECE1] border-y border-brand-dark/10 scroll-mt-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div class="max-w-2xl">
+            <span class="text-xs font-bold uppercase tracking-widest text-[#A65B32]">Memórias do Clubinho</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#1B4329] mt-2">Galeria de Fotos &amp; Registros</h2>
+            <p class="text-[#515D54] mt-3 leading-relaxed">
+              Momentos especiais dos nossos encontros presenciais no Campus Capitão Poço, rodas de conversa e ações culturais. Clique em qualquer registro para ampliar.
+            </p>
+          </div>
+        </div>
+
+        <div id="galeria-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse">
+            <div class="aspect-[4/3] bg-brand-sand/70"></div>
+            <div class="p-4 space-y-2">
+              <div class="h-4 w-3/4 bg-brand-beige rounded"></div>
+              <div class="h-3 w-1/3 bg-brand-beige rounded"></div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse hidden sm:block">
+            <div class="aspect-[4/3] bg-brand-sand/70"></div>
+            <div class="p-4 space-y-2">
+              <div class="h-4 w-3/4 bg-brand-beige rounded"></div>
+              <div class="h-3 w-1/3 bg-brand-beige rounded"></div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse hidden lg:block">
+            <div class="aspect-[4/3] bg-brand-sand/70"></div>
+            <div class="p-4 space-y-2">
+              <div class="h-4 w-3/4 bg-brand-beige rounded"></div>
+              <div class="h-3 w-1/3 bg-brand-beige rounded"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO FALE CONOSCO (#contato) -->
+    <section id="contato" class="py-16 sm:py-24 bg-[#F8F7F2] scroll-mt-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <!-- Coluna Esquerda: Informações de Contato Direto -->
+          <div class="lg:col-span-5 space-y-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-[#A65B32]">Contato Oficial</span>
+              <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#1B4329] mt-2">Fale Conosco</h2>
+              <div class="editorial-rule w-20 mt-4"></div>
+              <p class="text-[#515D54] mt-4 leading-relaxed">
+                Tem alguma dúvida sobre como participar, sugestão de leitura, convite para parceria ou evento? Escreva para a equipe do LiterUFRA — será uma alegria conversar com você!
+              </p>
+            </div>
+
+            <!-- Card de E-mail Oficial com Copiar e mailto -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#1B4329]/12 shadow-sm space-y-3.5">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-[#EFECE1] text-[#1B4329] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold uppercase tracking-wider text-[#515D54]">E-mail Oficial</p>
+                  <a id="contato-email-mailto" href="mailto:literufra@ufra.edu.br" class="block font-semibold text-[#1B4329] hover:text-[#A65B32] truncate transition">
+                    <span id="contato-email-text">literufra@ufra.edu.br</span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button id="btn-copy-email" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EFECE1] hover:bg-[#E2DCC8] text-[#1B4329] text-xs font-bold transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span id="btn-copy-email-label">Copiar e-mail</span>
+                </button>
+                <a id="contato-email-action" href="mailto:literufra@ufra.edu.br" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#1B4329]/15 hover:bg-[#1B4329] hover:text-white text-[#1B4329] text-xs font-semibold transition">
+                  Abrir no app de e-mail ↗
+                </a>
+              </div>
+            </div>
+
+            <!-- Redes Sociais -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <a href="https://www.instagram.com/literufra/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-4 rounded-2xl bg-white border border-[#1B4329]/12 hover:border-[#A65B32]/40 hover:shadow-md transition">
+                <span class="w-10 h-10 rounded-xl bg-[#A65B32]/12 text-[#A65B32] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                  </svg>
+                </span>
+                <div class="leading-tight">
+                  <span class="block text-xs text-[#515D54]">Instagram</span>
+                  <span class="block text-sm font-bold text-[#1B4329]">@literufra</span>
+                </div>
+              </a>
+
+              <a href="https://www.youtube.com/@literufra" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-4 rounded-2xl bg-white border border-[#1B4329]/12 hover:border-[#A65B32]/40 hover:shadow-md transition">
+                <span class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                  </svg>
+                </span>
+                <div class="leading-tight">
+                  <span class="block text-xs text-[#515D54]">YouTube</span>
+                  <span class="block text-sm font-bold text-[#1B4329]">Canal LiterUFRA</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: Formulário de Contato -->
+          <div class="lg:col-span-7">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#1B4329]/12 shadow-lg shadow-[#1B4329]/5">
+              <h3 class="font-serif text-2xl font-bold text-[#1B4329]">Envie uma mensagem</h3>
+              <p class="text-xs sm:text-sm text-[#515D54] mt-1">Responderemos pelo e-mail informado assim que possível.</p>
+
+              <form id="form-contato" class="mt-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="contato-nome" class="block text-xs font-semibold uppercase tracking-wide text-[#515D54] mb-1.5">Nome *</label>
+                    <input id="contato-nome" name="nome" type="text" required placeholder="Seu nome completo" class="w-full px-4 py-3 rounded-xl border border-[#1B4329]/20 bg-[#F8F7F2] text-sm focus:bg-white transition" />
+                  </div>
+                  <div>
+                    <label for="contato-email" class="block text-xs font-semibold uppercase tracking-wide text-[#515D54] mb-1.5">E-mail *</label>
+                    <input id="contato-email" name="email" type="email" required placeholder="voce@exemplo.com" class="w-full px-4 py-3 rounded-xl border border-[#1B4329]/20 bg-[#F8F7F2] text-sm focus:bg-white transition" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="contato-assunto" class="block text-xs font-semibold uppercase tracking-wide text-[#515D54] mb-1.5">Assunto *</label>
+                  <input id="contato-assunto" name="assunto" type="text" required placeholder="Ex: Sugestão de livro, dúvida sobre encontros, parceria..." class="w-full px-4 py-3 rounded-xl border border-[#1B4329]/20 bg-[#F8F7F2] text-sm focus:bg-white transition" />
+                </div>
+
+                <div>
+                  <label for="contato-mensagem" class="block text-xs font-semibold uppercase tracking-wide text-[#515D54] mb-1.5">Mensagem *</label>
+                  <textarea id="contato-mensagem" name="mensagem" rows="4" required placeholder="Escreva sua mensagem para o clubinho..." class="w-full px-4 py-3 rounded-xl border border-[#1B4329]/20 bg-[#F8F7F2] text-sm focus:bg-white transition"></textarea>
+                </div>
+
+                <div id="contato-feedback" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium"></div>
+
+                <button type="submit" id="btn-enviar-contato" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-[#A65B32] hover:bg-[#8C4A26] text-white font-bold text-sm shadow-md shadow-[#A65B32]/20 hover:shadow-lg transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                  </svg>
+                  <span>Enviar Mensagem</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- RODAPÉ -->
@@ -709,6 +967,8 @@
             <li><a href="#leitura-do-mes" class="nav-leitura-link hover:text-white hover:underline underline-offset-4 transition">Leitura do Mês</a></li>
             <li><a href="#eventos" class="hover:text-white hover:underline underline-offset-4 transition">Nossos Encontros &amp; Eventos</a></li>
             <li><a href="#estante" class="hover:text-white hover:underline underline-offset-4 transition">Nossa Estante</a></li>
+            <li><a href="#galeria" class="hover:text-white hover:underline underline-offset-4 transition">Galeria de Fotos</a></li>
+            <li><a href="#contato" class="hover:text-white hover:underline underline-offset-4 transition">Fale Conosco</a></li>
             <li>
               <a id="cta-inscricao-footer" href="https://docs.google.com/forms/" target="_blank" rel="noopener noreferrer" class="text-amber-200 hover:text-white font-semibold hover:underline underline-offset-4 transition">
                 Inscreva-se no Clubinho →
@@ -817,6 +1077,42 @@
           <button type="button" id="btn-confirm-delete" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">
             Excluir
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX / MODAL DA GALERIA DE FOTOS -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lightbox-titulo">
+    <div class="fixed inset-0 bg-[#13311E]/85 backdrop-blur-sm" data-close-modal="lightbox-modal"></div>
+    <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
+      <div class="modal-animate relative w-full max-w-4xl rounded-3xl bg-white overflow-hidden shadow-2xl border border-white/20">
+        <button type="button" data-close-modal="lightbox-modal" aria-label="Fechar visualização da foto" class="absolute top-3.5 right-3.5 z-20 p-2 rounded-full bg-[#1B4329]/85 hover:bg-[#1B4329] text-white shadow-md transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="relative bg-[#13311E] flex items-center justify-center max-h-[72vh] overflow-hidden">
+          <button id="lightbox-prev" type="button" aria-label="Foto anterior" class="absolute left-3 z-10 p-2.5 rounded-full bg-black/45 hover:bg-black/70 text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <img id="lightbox-img" src="" alt="" class="w-full max-h-[72vh] object-contain" />
+          <button id="lightbox-next" type="button" aria-label="Próxima foto" class="absolute right-3 z-10 p-2.5 rounded-full bg-black/45 hover:bg-black/70 text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 id="lightbox-titulo" class="font-serif text-lg sm:text-xl font-bold text-[#1B4329]">Registro do LiterUFRA</h3>
+            <p id="lightbox-data" class="text-xs font-semibold text-[#A65B32] mt-0.5"></p>
+          </div>
+          <span id="lightbox-counter" class="text-xs text-[#515D54] font-medium"></span>
         </div>
       </div>
     </div>
