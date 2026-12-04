@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiterUFRA — O Clube do Livro da UFRA Capitão Poço</title>
+  <meta name="description" content="Clube de Leitura LiterUFRA — O Clube do Livro da UFRA Capitão Poço (PA). Um projeto gratuito e aberto à comunidade, promovendo a democratização da leitura desde 2021." />
+  <link rel="icon" type="image/jpeg" href="./assets/logo-literufra.jpg" />
+
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              dark: '#1B4329',
+              darkDeep: '#13311E',
+              leaf: '#4E8B5E',
+              olive: '#7A8B53',
+              beige: '#EFECE1',
+              sand: '#E2DCC8',
+              offwhite: '#F8F7F2',
+              cream: '#F7F6F0',
+              creamAlt: '#EFECE1',
+              terracotta: '#A65B32',
+              terracottaDark: '#8C4A26',
+              ink: '#1F2922',
+              muted: '#515D54'
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Estilos customizados -->
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="bg-brand-offwhite text-brand-ink antialiased selection:bg-brand-terracotta/20 selection:text-brand-dark">
+
+  <!-- Barra Superior Administrativa (exibida apenas quando autenticada) -->
+  <div id="admin-topbar" class="hidden sticky top-0 z-50 bg-brand-darkDeep text-white border-b border-white/10 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <span class="font-semibold tracking-wide text-xs uppercase text-emerald-200">Modo Administrativo</span>
+        <span class="text-white/40 hidden sm:inline">•</span>
+        <span id="admin-user-email" class="text-white/90 truncate text-xs sm:text-sm">admin@literufra</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-toggle-admin-panel" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-leaf/30 hover:bg-brand-leaf/50 text-white text-xs font-semibold border border-white/15 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          <span id="toggle-admin-label">Ocultar Painel</span>
+        </button>
+        <button id="btn-topbar-logout" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-terracotta hover:bg-brand-terracottaDark text-white text-xs font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          Sair
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. CABEÇALHO (NAVBAR) VERDE-ESCURO -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-[#1B4329] text-white shadow-md border-b border-white/10 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 gap-4">
+        <!-- Logo Circular Branca + Texto LiterUFRA Serifado Branco -->
+        <a href="#inicio" class="flex items-center gap-3.5 group shrink-0">
+          <div class="w-12 h-12 rounded-full overflow-hidden bg-white border-2 border-white/90 shadow-sm flex items-center justify-center p-1 transition-transform duration-300 group-hover:scale-105">
+            <img src="./assets/logo-literufra.jpg" alt="Logo do Clube de Leitura LiterUFRA" class="w-full h-full object-contain rounded-full" />
+          </div>
+          <span class="font-serif text-2xl font-bold text-white tracking-tight">LiterUFRA</span>
+        </a>
+
+        <!-- Navegação Centro/Direita + Botões -->
+        <div class="flex items-center gap-3 lg:gap-6">
+          <nav aria-label="Navegação principal" class="hidden lg:flex items-center gap-1">
+            <a href="#inicio" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Início</a>
+            <a href="#sobre" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Sobre Nós</a>
+            <a href="#leitura-do-mes" class="nav-leitura-link px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Leitura do Mês</a>
+            <a href="#eventos" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Eventos</a>
+            <a href="#estante" class="px-3.5 py-2 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition">Nossa Estante</a>
+          </nav>
+
+          <!-- Dois botões lado a lado: Acesso Restrito (branco) + Admin (borda branca) -->
+          <div class="hidden sm:flex items-center gap-2.5">
+            <button id="btn-nav-admin" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-brand-beige text-[#1B4329] text-xs font-bold shadow-sm transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span id="nav-admin-text">Acesso Restrito</span>
+            </button>
+            <button id="btn-nav-admin-secondary" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/80 hover:bg-white/12 text-white text-xs font-semibold transition">
+              <span>Admin</span>
+            </button>
+          </div>
+
+          <!-- Botão Mobile Menu -->
+          <button id="btn-mobile-menu" type="button" aria-label="Abrir menu de navegação" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-white hover:bg-white/10 transition">
+            <svg id="icon-menu-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <svg id="icon-menu-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-white/15 bg-[#163822] shadow-lg">
+      <nav aria-label="Navegação móvel" class="px-4 py-4 space-y-1">
+        <a href="#inicio" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">Início</a>
+        <a href="#sobre" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">Sobre Nós</a>
+        <a href="#leitura-do-mes" class="mobile-nav-link nav-leitura-link block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">Leitura do Mês</a>
+        <a href="#eventos" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">Eventos</a>
+        <a href="#estante" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white">Nossa Estante</a>
+        <div class="pt-3 mt-2 border-t border-white/10 flex items-center gap-2 sm:hidden">
+          <button type="button" data-open-admin class="flex-1 py-2.5 px-4 rounded-full bg-white text-[#1B4329] text-xs font-bold text-center">
+            Acesso Restrito
+          </button>
+          <button type="button" data-open-admin class="py-2.5 px-4 rounded-full border border-white/80 text-white text-xs font-semibold text-center">
+            Admin
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Painel Administrativo (visível apenas quando administradora está autenticada) -->
+    <section id="admin-panel" class="hidden bg-brand-sand/50 border-b-2 border-brand-dark/15 py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-2xl border border-brand-dark/15 shadow-lg overflow-hidden">
+          <!-- Cabeçalho do Painel -->
+          <div class="bg-brand-dark text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-widest text-emerald-200">Gestão Editorial • LiterUFRA</p>
+              <h2 class="font-serif text-2xl font-bold mt-0.5">Painel Administrativo</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-admin-tab="leitura" class="admin-tab-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
+                Leitura do Mês
+              </button>
+              <button type="button" data-admin-tab="eventos" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
+                Eventos
+              </button>
+              <button type="button" data-admin-tab="estante" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
+                Nossa Estante
+              </button>
+            </div>
+          </div>
+
+          <!-- Corpo das Abas -->
+          <div class="p-6 sm:p-8">
+            <!-- ABA 1: Leitura do Mês -->
+            <div id="admin-tab-leitura" class="admin-tab-content">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <form id="form-leitura-atual" class="lg:col-span-8 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-serif text-xl font-bold text-brand-dark">Atualizar Leitura Coletiva do Mês</h3>
+                    <span class="text-xs text-brand-muted bg-brand-beige px-2.5 py-1 rounded-full border border-brand-dark/10">leitura_atual / atual</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="leitura-titulo-input" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Título do Livro *</label>
+                      <input id="leitura-titulo-input" name="titulo" type="text" required placeholder="Ex: Harry Potter e a Pedra Filosofal" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                    <div>
+                      <label for="leitura-autor-input" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Autor(a) *</label>
+                      <input id="leitura-autor-input" name="autor" type="text" required placeholder="Ex: J.K. Rowling" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="leitura-mes-input" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Mês de Referência *</label>
+                      <input id="leitura-mes-input" name="mes" type="text" required placeholder="Ex: Dezembro" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                    <div>
+                      <label for="leitura-capa-input" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">URL da Capa</label>
+                      <input id="leitura-capa-input" name="capaUrl" type="url" placeholder="https://exemplo.com/capa.jpg" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                  </div>
+                  <div>
+                    <label for="leitura-sinopse-input" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Sinopse / Convite de Leitura *</label>
+                    <textarea id="leitura-sinopse-input" name="sinopse" rows="4" required placeholder="Escreva uma breve sinopse da obra selecionada para o mês..." class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition"></textarea>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button type="submit" id="btn-save-leitura" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-terracotta hover:bg-brand-terracottaDark text-white text-sm font-semibold shadow-sm transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                      </svg>
+                      Salvar Leitura do Mês
+                    </button>
+                    <span class="text-xs text-brand-muted">As alterações aparecem imediatamente no destaque do Hero.</span>
+                  </div>
+                </form>
+
+                <!-- Preview da Capa -->
+                <div class="lg:col-span-4 bg-brand-beige rounded-2xl p-5 border border-brand-dark/10 flex flex-col items-center text-center">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-brand-muted mb-3">Prévia da Capa</span>
+                  <div class="w-36 aspect-[2/3] book-cover-frame bg-brand-dark/10 mb-3">
+                    <img id="admin-leitura-preview" src="" alt="Prévia da capa da leitura do mês" class="w-full h-full object-cover" />
+                  </div>
+                  <p class="text-xs text-brand-muted leading-relaxed">Use links diretos de imagem (`.jpg`, `.png`, `.webp`). Se ficar em branco, será exibida uma capa ilustrada padrão.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- ABA 2: Eventos -->
+            <div id="admin-tab-eventos" class="admin-tab-content hidden">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <form id="form-novo-evento" class="lg:col-span-6 space-y-4">
+                  <h3 class="font-serif text-xl font-bold text-brand-dark">Adicionar Novo Evento</h3>
+                  <div>
+                    <label for="evento-titulo" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Título do Evento *</label>
+                    <input id="evento-titulo" name="titulo" type="text" required placeholder="Ex: Encontro Mensal - Dezembro" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="evento-categoria" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Categoria *</label>
+                      <select id="evento-categoria" name="categoria" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition">
+                        <option value="Encontro Mensal">Encontro Mensal</option>
+                        <option value="Papo Xibé">Papo Xibé</option>
+                        <option value="Diálogos">Diálogos</option>
+                        <option value="Circuito do Livro">Circuito do Livro</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="evento-modalidade" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Modalidade *</label>
+                      <select id="evento-modalidade" name="modalidade" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition">
+                        <option value="Presencial no Campus">Presencial no Campus</option>
+                        <option value="Online">Online</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="evento-data" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Data *</label>
+                      <input id="evento-data" name="data" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                    <div>
+                      <label for="evento-horario" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Horário *</label>
+                      <input id="evento-horario" name="horario" type="time" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                  </div>
+                  <div>
+                    <label for="evento-local" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Local ou Link de Acesso *</label>
+                    <input id="evento-local" name="local" type="text" required placeholder="Ex: Biblioteca UFRA Capitão Poço ou https://meet.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                  </div>
+                  <div>
+                    <label for="evento-descricao" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Descrição *</label>
+                    <textarea id="evento-descricao" name="descricao" rows="3" required placeholder="Detalhes sobre o encontro, mediação ou convidados..." class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition"></textarea>
+                  </div>
+                  <button type="submit" id="btn-add-evento" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-dark hover:bg-brand-darkDeep text-white text-sm font-semibold shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Publicar Evento
+                  </button>
+                </form>
+
+                <!-- Lista de Eventos no Firestore -->
+                <div class="lg:col-span-6">
+                  <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-serif text-xl font-bold text-brand-dark">Eventos Cadastrados</h3>
+                    <span id="admin-eventos-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-beige text-brand-dark border border-brand-dark/10">0 itens</span>
+                  </div>
+                  <div id="admin-eventos-list" class="space-y-3 max-h-[430px] overflow-y-auto pr-1 custom-scroll">
+                    <p class="text-sm text-brand-muted bg-brand-beige rounded-xl p-4">Carregando eventos...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ABA 3: Nossa Estante -->
+            <div id="admin-tab-estante" class="admin-tab-content hidden">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <form id="form-novo-livro" class="lg:col-span-6 space-y-4">
+                  <h3 class="font-serif text-xl font-bold text-brand-dark">Adicionar Livro à Estante</h3>
+                  <div>
+                    <label for="livro-titulo" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Título da Obra *</label>
+                    <input id="livro-titulo" name="titulo" type="text" required placeholder="Ex: Torto Arado" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="livro-autor" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Autor(a) *</label>
+                      <input id="livro-autor" name="autor" type="text" required placeholder="Ex: Itamar Vieira Junior" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                    <div>
+                      <label for="livro-mes-ano" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Mês / Ano de Leitura *</label>
+                      <input id="livro-mes-ano" name="mesAno" type="text" required placeholder="Ex: Outubro / 2024" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                  </div>
+                  <div>
+                    <label for="livro-capa" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">URL da Capa</label>
+                    <input id="livro-capa" name="capaUrl" type="url" placeholder="https://exemplo.com/capa-livro.jpg" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                  </div>
+                  <div class="flex items-center gap-4 pt-1">
+                    <button type="submit" id="btn-add-livro" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-dark hover:bg-brand-darkDeep text-white text-sm font-semibold shadow-sm transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                      </svg>
+                      Adicionar à Estante
+                    </button>
+                  </div>
+                </form>
+
+                <!-- Lista de Livros no Firestore -->
+                <div class="lg:col-span-6">
+                  <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-serif text-xl font-bold text-brand-dark">Obras no Acervo</h3>
+                    <span id="admin-livros-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-beige text-brand-dark border border-brand-dark/10">0 livros</span>
+                  </div>
+                  <div id="admin-livros-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1 custom-scroll">
+                    <p class="text-sm text-brand-muted bg-brand-beige rounded-xl p-4">Carregando acervo...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SEÇÃO HERO (FUNDO BEGE/CREME QUENTE #EFECE1) -->
+    <section id="inicio" class="hero-warm-bg relative overflow-hidden py-14 sm:py-20 lg:py-24 border-b border-brand-dark/10">
+      <!-- Ilustração SVG Botânica: Canto Superior Direito -->
+      <svg aria-hidden="true" class="pointer-events-none select-none absolute -top-6 -right-8 w-56 sm:w-72 lg:w-80 text-[#4E8B5E] opacity-25" viewBox="0 0 320 260" fill="none">
+        <path d="M315 8 C265 42, 232 94, 196 155" stroke="#1B4329" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M270 48 C242 22, 202 22, 184 44 C204 64, 240 66, 270 48 Z" fill="#4E8B5E" />
+        <path d="M242 84 C205 68, 170 76, 152 100 C178 118, 214 112, 242 84 Z" fill="#7A8B53" />
+        <path d="M286 78 C294 114, 276 146, 248 158 C236 128, 252 94, 286 78 Z" fill="#1B4329" opacity="0.65" />
+        <path d="M214 126 C180 124, 152 142, 144 166 C172 174, 200 156, 214 126 Z" fill="#4E8B5E" opacity="0.85" />
+        <path d="M240 132 C254 166, 238 198, 214 212 C202 184, 212 152, 240 132 Z" fill="#7A8B53" opacity="0.7" />
+        <path d="M308 134 C290 156, 276 184, 274 214 C298 196, 314 166, 308 134 Z" fill="#4E8B5E" opacity="0.6" />
+      </svg>
+
+      <!-- Ilustração SVG Botânica: Canto Inferior Esquerdo -->
+      <svg aria-hidden="true" class="pointer-events-none select-none absolute -bottom-8 -left-10 w-56 sm:w-72 lg:w-80 text-[#4E8B5E] opacity-25" viewBox="0 0 320 260" fill="none">
+        <path d="M8 252 C62 212, 108 164, 156 102" stroke="#1B4329" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M56 206 C38 166, 48 128, 76 112 C94 140, 86 180, 56 206 Z" fill="#4E8B5E" />
+        <path d="M98 168 C90 128, 106 94, 134 82 C148 112, 134 148, 98 168 Z" fill="#7A8B53" />
+        <path d="M74 218 C114 202, 152 210, 172 234 C142 252, 102 246, 74 218 Z" fill="#1B4329" opacity="0.65" />
+        <path d="M126 154 C162 146, 194 160, 206 186 C178 198, 144 186, 126 154 Z" fill="#4E8B5E" opacity="0.8" />
+        <path d="M22 174 C4 142, 10 106, 32 88 C50 116, 46 150, 22 174 Z" fill="#7A8B53" opacity="0.7" />
+      </svg>
+
+      <!-- Ilustração SVG: Pilha de Livros no Canto Inferior Direito -->
+      <svg aria-hidden="true" class="pointer-events-none select-none hidden md:block absolute bottom-0 right-4 lg:right-10 w-44 lg:w-52 opacity-85" viewBox="0 0 220 130" fill="none">
+        <!-- Sombra suave na base -->
+        <ellipse cx="114" cy="122" rx="92" ry="7" fill="#1B4329" opacity="0.12" />
+        <!-- Livro base (verde-escuro) -->
+        <rect x="24" y="92" width="176" height="28" rx="5" fill="#1B4329" />
+        <rect x="34" y="96" width="152" height="20" rx="2" fill="#F8F7F2" />
+        <path d="M24 97 C24 94, 27 92, 30 92 L40 92 L40 120 L30 120 C27 120, 24 118, 24 115 Z" fill="#13311E" />
+        <line x1="48" y1="102" x2="178" y2="102" stroke="#E2DCC8" stroke-width="1.5" />
+        <line x1="48" y1="109" x2="174" y2="109" stroke="#E2DCC8" stroke-width="1.5" />
+        <!-- Livro meio (terracota) -->
+        <rect x="38" y="65" width="150" height="27" rx="5" fill="#A65B32" />
+        <rect x="46" y="69" width="128" height="19" rx="2" fill="#F8F7F2" />
+        <path d="M174 65 L183 65 C186 65, 188 67, 188 70 L188 87 C188 90, 186 92, 183 92 L174 92 Z" fill="#8C4A26" />
+        <line x1="54" y1="75" x2="164" y2="75" stroke="#E2DCC8" stroke-width="1.5" />
+        <line x1="54" y1="81" x2="160" y2="81" stroke="#E2DCC8" stroke-width="1.5" />
+        <!-- Livro topo (verde-oliva) -->
+        <rect x="56" y="42" width="118" height="23" rx="4" fill="#7A8B53" />
+        <rect x="66" y="46" width="98" height="15" rx="2" fill="#F8F7F2" />
+        <rect x="56" y="42" width="14" height="23" rx="3" fill="#5D6C3E" />
+        <line x1="74" y1="53" x2="154" y2="53" stroke="#E2DCC8" stroke-width="1.5" />
+        <!-- Marcador de página pendurado -->
+        <path d="M148 42 L148 76 L154 70 L160 76 L160 42 Z" fill="#A65B32" />
+        <!-- Ramo delicado saindo da pilha -->
+        <path d="M105 42 C108 26, 118 16, 132 10" stroke="#4E8B5E" stroke-width="2" stroke-linecap="round" />
+        <path d="M116 25 C106 16, 108 6, 120 6 C125 14, 124 22, 116 25 Z" fill="#4E8B5E" opacity="0.85" />
+        <path d="M123 20 C134 15, 144 19, 144 28 C134 31, 126 28, 123 20 Z" fill="#7A8B53" opacity="0.85" />
+      </svg>
+
+      <!-- Conteúdo Principal do Hero -->
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+
+          <!-- Coluna Esquerda: Título, Subtítulo, Descrição e Selo Editora Rocco -->
+          <div class="lg:col-span-6 space-y-5">
+            <div>
+              <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.35rem] font-bold text-[#1B4329] leading-[1.1] tracking-tight">
+                Clube de Leitura LiterUFRA
+              </h1>
+              <p class="font-serif text-xl sm:text-2xl font-semibold text-[#1B4329]/90 mt-3 leading-snug">
+                O Clube do Livro da UFRA Capitão Poço
+              </p>
+            </div>
+
+            <p class="text-base sm:text-lg text-[#435046] leading-relaxed max-w-xl">
+              Um projeto gratuito e aberto à comunidade, promovendo a democratização da leitura desde 2021
+            </p>
+
+            <!-- Selo Editora Rocco em Terracota -->
+            <div class="pt-3">
+              <div class="rocco-seal-wrapper" aria-label="Clube Parceiro da Editora Rocco">
+                <div class="rocco-emblem-circle">
+                  <span class="font-serif italic font-bold text-[#1B4329] text-sm tracking-tight leading-none">Rocco</span>
+                </div>
+                <div class="rocco-ribbon-label">
+                  <span class="block text-xs sm:text-sm font-bold tracking-wide leading-tight">Clube Parceiro da Editora Rocco</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: Leitura Coletiva diretamente sobre o fundo bege (sem caixa branca) -->
+          <div id="leitura-do-mes" class="lg:col-span-6 scroll-mt-28">
+            <div id="leitura-card" class="flex flex-col sm:flex-row items-center sm:items-center gap-6 sm:gap-8">
+              <!-- Capa Grande do Livro à Esquerda com Sombra Realista -->
+              <div class="w-44 sm:w-48 lg:w-52 aspect-[2/3] shrink-0 hero-book-cover bg-[#E2DCC8]">
+                <img id="leitura-capa-img" src="" alt="Capa da leitura coletiva do mês" class="w-full h-full object-cover" />
+              </div>
+
+              <!-- Pilha Vertical à Direita da Capa -->
+              <div class="flex-1 flex flex-col items-center sm:items-start text-center sm:text-left min-w-0">
+                <!-- Etiqueta Verde-Oliva (#7A8B53) -->
+                <span class="inline-block px-3.5 py-1 rounded-md bg-[#7A8B53] text-white text-[11px] font-bold uppercase tracking-[0.14em] shadow-sm">
+                  LEITURA DO MÊS
+                </span>
+
+                <!-- Título do Livro em Serifada Escura (#1B4329) -->
+                <h2 id="leitura-titulo" class="font-serif text-2xl sm:text-3xl font-bold text-[#1B4329] leading-tight mt-3">
+                  Harry Potter e a Pedra Filosofal
+                </h2>
+
+                <!-- Autor(a) dinâmico (mantido para sincronização do Firestore) -->
+                <p id="leitura-autor" class="text-sm font-medium text-[#515D54] mt-1">
+                  J.K. Rowling
+                </p>
+
+                <!-- Etiqueta Bege-Areia (#E2DCC8) com o Mês -->
+                <span id="leitura-mes-badge" class="inline-block mt-3 px-4 py-1.5 rounded-full bg-[#E2DCC8] text-[#1B4329] text-xs font-bold uppercase tracking-[0.14em] border border-[#1B4329]/10">
+                  DEZEMBRO
+                </span>
+
+                <!-- Sinopse sutil para preservar atualização dinâmica via Firestore -->
+                <p id="leitura-sinopse" class="text-xs text-[#515D54] leading-relaxed mt-3 line-clamp-2 max-w-sm">
+                  Um convite mágico para revisitar ou descobrir a jornada de Harry Potter em Hogwarts.
+                </p>
+
+                <!-- Botão Grande em Terracota (#A65B32) -->
+                <a id="cta-inscricao-hero" href="https://docs.google.com/forms/" target="_blank" rel="noopener noreferrer" class="mt-5 w-full sm:w-auto inline-flex flex-col items-center sm:items-start justify-center px-6 py-3.5 rounded-2xl bg-[#A65B32] hover:bg-[#8C4A26] text-white shadow-lg shadow-[#A65B32]/25 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                  <span class="text-xs font-medium text-white/95 leading-snug">Quer fazer parte do clubinho?</span>
+                  <span class="text-sm sm:text-base font-extrabold tracking-wide uppercase mt-0.5">INSCREVA-SE AQUI!</span>
+                </a>
+
+                <!-- Botão rápido de edição (visível apenas quando admin está logada) -->
+                <button id="btn-quick-edit-leitura" type="button" class="hidden mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B4329]/10 hover:bg-[#1B4329] text-[#1B4329] hover:text-white text-xs font-semibold transition">
+                  Editar Leitura do Mês
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SEÇÃO NOSSOS ENCONTROS & EVENTOS (FUNDO OFF-WHITE #F8F7F2) -->
+    <section id="eventos" class="bg-[#F8F7F2] py-16 sm:py-20 scroll-mt-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Cabeçalho da Seção: Título à Esquerda + Filtros -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
+          <div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#1B4329] tracking-tight">
+              Nossos Encontros &amp; Eventos
+            </h2>
+          </div>
+
+          <!-- Filtros de Categoria -->
+          <div id="eventos-filtros" class="flex flex-wrap gap-2" role="group" aria-label="Filtrar eventos por categoria">
+            <button type="button" data-filter="Todos" class="filter-pill active px-3.5 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
+              Todos
+            </button>
+            <button type="button" data-filter="Encontro Mensal" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
+              Encontro Mensal
+            </button>
+            <button type="button" data-filter="Papo Xibé" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
+              Papo Xibé
+            </button>
+            <button type="button" data-filter="Diálogos" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
+              Diálogos
+            </button>
+            <button type="button" data-filter="Circuito do Livro" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-brand-dark/15 bg-white text-brand-dark hover:border-brand-dark">
+              Circuito do Livro
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid Dinâmico de 4 Colunas -->
+        <div id="eventos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Skeletons iniciais (4 colunas) -->
+          <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse">
+            <div class="h-36 bg-brand-beige"></div>
+            <div class="p-5 space-y-3">
+              <div class="h-5 w-4/5 bg-brand-beige rounded"></div>
+              <div class="h-4 w-3/5 bg-brand-beige rounded"></div>
+              <div class="h-7 w-2/3 bg-brand-beige rounded-full"></div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse hidden sm:block">
+            <div class="h-36 bg-brand-beige"></div>
+            <div class="p-5 space-y-3">
+              <div class="h-5 w-4/5 bg-brand-beige rounded"></div>
+              <div class="h-4 w-3/5 bg-brand-beige rounded"></div>
+              <div class="h-7 w-2/3 bg-brand-beige rounded-full"></div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse hidden lg:block">
+            <div class="h-36 bg-brand-beige"></div>
+            <div class="p-5 space-y-3">
+              <div class="h-5 w-4/5 bg-brand-beige rounded"></div>
+              <div class="h-4 w-3/5 bg-brand-beige rounded"></div>
+              <div class="h-7 w-2/3 bg-brand-beige rounded-full"></div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl overflow-hidden border border-brand-dark/10 animate-pulse hidden lg:block">
+            <div class="h-36 bg-brand-beige"></div>
+            <div class="p-5 space-y-3">
+              <div class="h-5 w-4/5 bg-brand-beige rounded"></div>
+              <div class="h-4 w-3/5 bg-brand-beige rounded"></div>
+              <div class="h-7 w-2/3 bg-brand-beige rounded-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO SOBRE NÓS -->
+    <section id="sobre" class="py-16 sm:py-24 bg-[#EFECE1] border-y border-brand-dark/10 scroll-mt-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <!-- História do Clube -->
+          <div class="lg:col-span-7 space-y-5">
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-terracotta">Sobre Nós</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#1B4329] leading-tight">
+              Semear leitura, cultivar encontros na Amazônia Paraense
+            </h2>
+            <div class="editorial-rule w-24"></div>
+            <p class="text-brand-muted leading-relaxed text-base">
+              O <strong class="text-brand-dark">Clube de Leitura LiterUFRA</strong> nasceu em <strong class="text-brand-dark">2021</strong> no Campus Capitão Poço da Universidade Federal Rural da Amazônia (UFRA), com o propósito de incentivar o hábito da leitura, fortalecer laços comunitários e democratizar o acesso à literatura dentro e fora dos muros da universidade.
+            </p>
+            <p class="text-brand-muted leading-relaxed text-base">
+              O projeto foi idealizado pelas servidoras <strong class="text-brand-dark">Aylana Almeida</strong>, <strong class="text-brand-dark">Regiane Vanessa Baía</strong> e <strong class="text-brand-dark">Aerlen Clissia Borges</strong>, que transformaram a paixão pelos livros em um espaço acolhedor, plural e totalmente gratuito. Hoje, o clubinho reúne estudantes, servidores, professores e leitores de toda a região — além de contar com o reconhecimento como <strong class="text-brand-dark">Clube Parceiro Oficial da Editora Rocco</strong>.
+            </p>
+
+            <!-- Idealizadoras -->
+            <div class="pt-4">
+              <p class="text-xs font-bold uppercase tracking-widest text-brand-dark/70 mb-3">Idealizadoras do LiterUFRA</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div class="bg-white rounded-2xl p-4 border border-brand-dark/10 shadow-sm">
+                  <div class="w-9 h-9 rounded-full bg-brand-dark/10 text-brand-dark font-serif font-bold flex items-center justify-center mb-2.5">AA</div>
+                  <h3 class="font-serif font-bold text-brand-dark text-base">Aylana Almeida</h3>
+                  <p class="text-xs text-brand-muted mt-0.5">Servidora Idealizadora</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-brand-dark/10 shadow-sm">
+                  <div class="w-9 h-9 rounded-full bg-brand-leaf/15 text-brand-dark font-serif font-bold flex items-center justify-center mb-2.5">RV</div>
+                  <h3 class="font-serif font-bold text-brand-dark text-base">Regiane Vanessa Baía</h3>
+                  <p class="text-xs text-brand-muted mt-0.5">Servidora Idealizadora</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-brand-dark/10 shadow-sm">
+                  <div class="w-9 h-9 rounded-full bg-brand-terracotta/15 text-brand-terracotta font-serif font-bold flex items-center justify-center mb-2.5">AC</div>
+                  <h3 class="font-serif font-bold text-brand-dark text-base">Aerlen Clissia Borges</h3>
+                  <p class="text-xs text-brand-muted mt-0.5">Servidora Idealizadora</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilares e Formato do Clube -->
+          <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+            <div class="bg-[#1B4329] text-white rounded-3xl p-6 sm:p-7 shadow-lg relative overflow-hidden">
+              <span class="inline-block text-xs font-semibold uppercase tracking-widest text-emerald-200 mb-2">Como funciona o clubinho?</span>
+              <h3 class="font-serif text-2xl font-bold leading-snug mb-4">Leitura compartilhada sem pressão e com muito afeto</h3>
+              <ul class="space-y-3 text-sm text-white/90">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-brand-leaf/35 text-emerald-200 flex items-center justify-center shrink-0 mt-0.5">✓</span>
+                  <span><strong>Encontro Mensal:</strong> escolhemos uma obra coletiva e nos reunimos para trocar percepções e histórias.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-brand-leaf/35 text-emerald-200 flex items-center justify-center shrink-0 mt-0.5">✓</span>
+                  <span><strong>Papo Xibé &amp; Diálogos:</strong> conversas temáticas com identidade paraense e convidados especiais.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-brand-leaf/35 text-emerald-200 flex items-center justify-center shrink-0 mt-0.5">✓</span>
+                  <span><strong>Circuito do Livro:</strong> incentivo à circulação de livros, trocas e mediação cultural no Campus Capitão Poço.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 border border-brand-dark/10 shadow-sm flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-brand-terracotta/12 text-brand-terracotta flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <div>
+                <h4 class="font-serif font-bold text-brand-dark text-lg">Aberto a toda comunidade</h4>
+                <p class="text-xs sm:text-sm text-brand-muted mt-0.5">Não precisa ser estudante da UFRA para participar. Basta gostar de boas histórias!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO NOSSA ESTANTE -->
+    <section id="estante" class="py-16 sm:py-24 bg-[#F8F7F2] scroll-mt-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="max-w-2xl">
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-terracotta">Memória Literária</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#1B4329] mt-2">Nossa Estante</h2>
+            <p class="text-brand-muted mt-3 leading-relaxed">
+              Cada livro lido pelo LiterUFRA deixa uma marca na nossa trajetória. Conheça as obras que já passaram pelas nossas rodas de conversa.
+            </p>
+          </div>
+
+          <!-- Busca rápida na estante -->
+          <div class="w-full md:w-72">
+            <label for="estante-search" class="sr-only">Buscar livro na estante</label>
+            <div class="relative">
+              <svg class="w-4 h-4 text-brand-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input id="estante-search" type="search" placeholder="Buscar por título ou autor..." class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-brand-dark/15 text-sm placeholder:text-brand-muted/70 shadow-sm focus:border-brand-terracotta transition" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Galeria de Livros -->
+        <div id="estante-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 sm:gap-7">
+          <div class="animate-pulse space-y-3">
+            <div class="aspect-[2/3] bg-brand-beige rounded-xl"></div>
+            <div class="h-4 w-4/5 bg-brand-beige rounded"></div>
+            <div class="h-3 w-3/5 bg-brand-beige rounded"></div>
+          </div>
+          <div class="animate-pulse space-y-3">
+            <div class="aspect-[2/3] bg-brand-beige rounded-xl"></div>
+            <div class="h-4 w-4/5 bg-brand-beige rounded"></div>
+            <div class="h-3 w-3/5 bg-brand-beige rounded"></div>
+          </div>
+          <div class="animate-pulse space-y-3 hidden sm:block">
+            <div class="aspect-[2/3] bg-brand-beige rounded-xl"></div>
+            <div class="h-4 w-4/5 bg-brand-beige rounded"></div>
+            <div class="h-3 w-3/5 bg-brand-beige rounded"></div>
+          </div>
+          <div class="animate-pulse space-y-3 hidden md:block">
+            <div class="aspect-[2/3] bg-brand-beige rounded-xl"></div>
+            <div class="h-4 w-4/5 bg-brand-beige rounded"></div>
+            <div class="h-3 w-3/5 bg-brand-beige rounded"></div>
+          </div>
+          <div class="animate-pulse space-y-3 hidden lg:block">
+            <div class="aspect-[2/3] bg-brand-beige rounded-xl"></div>
+            <div class="h-4 w-4/5 bg-brand-beige rounded"></div>
+            <div class="h-3 w-3/5 bg-brand-beige rounded"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="bg-[#1B4329] text-white border-t border-brand-leaf/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+        <!-- Marca e Institucional -->
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-full bg-white p-1.5 shadow-md flex items-center justify-center shrink-0">
+              <img src="./assets/logo-literufra.jpg" alt="Logo LiterUFRA" class="w-full h-full object-contain rounded-full" />
+            </div>
+            <div>
+              <h3 class="font-serif text-2xl font-bold text-white">LiterUFRA</h3>
+              <p class="text-xs text-emerald-200 uppercase tracking-wider">UFRA • Campus Capitão Poço - PA</p>
+            </div>
+          </div>
+          <p class="text-sm text-white/80 leading-relaxed max-w-md">
+            O Clube do Livro da Universidade Federal Rural da Amazônia — Campus Capitão Poço. Projeto gratuito e aberto à comunidade desde 2021. Clube Parceiro Oficial da Editora Rocco.
+          </p>
+        </div>
+
+        <!-- Links Úteis -->
+        <div class="md:col-span-3 space-y-3">
+          <h4 class="font-serif text-lg font-semibold text-white">Navegação</h4>
+          <ul class="space-y-2 text-sm text-white/80">
+            <li><a href="#inicio" class="hover:text-white hover:underline underline-offset-4 transition">Início</a></li>
+            <li><a href="#sobre" class="hover:text-white hover:underline underline-offset-4 transition">Sobre Nós</a></li>
+            <li><a href="#leitura-do-mes" class="nav-leitura-link hover:text-white hover:underline underline-offset-4 transition">Leitura do Mês</a></li>
+            <li><a href="#eventos" class="hover:text-white hover:underline underline-offset-4 transition">Nossos Encontros &amp; Eventos</a></li>
+            <li><a href="#estante" class="hover:text-white hover:underline underline-offset-4 transition">Nossa Estante</a></li>
+            <li>
+              <a id="cta-inscricao-footer" href="https://docs.google.com/forms/" target="_blank" rel="noopener noreferrer" class="text-amber-200 hover:text-white font-semibold hover:underline underline-offset-4 transition">
+                Inscreva-se no Clubinho →
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Redes Sociais e Acesso Admin -->
+        <div class="md:col-span-4 space-y-4">
+          <h4 class="font-serif text-lg font-semibold text-white">Conecte-se com o Clubinho</h4>
+          <div class="flex flex-col gap-3">
+            <a href="https://www.instagram.com/literufra/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-sm font-medium text-white transition">
+              <svg class="w-5 h-5 text-amber-200 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+              </svg>
+              <span>Instagram • <strong>@literufra</strong></span>
+            </a>
+
+            <a href="https://www.youtube.com/@literufra" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-sm font-medium text-white transition">
+              <svg class="w-5 h-5 text-red-300 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+              </svg>
+              <span>Canal no <strong>YouTube</strong></span>
+            </a>
+          </div>
+
+          <div class="pt-2">
+            <button id="btn-footer-admin" type="button" class="inline-flex items-center gap-2 text-xs text-white/75 hover:text-white transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span id="footer-admin-text">Acesso Restrito / Login Administrativo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra inferior -->
+      <div class="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/65">
+        <p>© <span id="current-year">2026</span> Clube de Leitura LiterUFRA — UFRA Campus Capitão Poço (PA). Todos os direitos reservados.</p>
+        <p>Projeto de extensão e incentivo à leitura • Gratuito e aberto à comunidade</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL DE LOGIN ADMINISTRATIVO (sem cadastro público) -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+    <div class="fixed inset-0 bg-brand-darkDeep/65 backdrop-blur-sm transition-opacity" data-close-modal="login-modal"></div>
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="modal-animate relative w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-brand-dark/15">
+        <button type="button" data-close-modal="login-modal" aria-label="Fechar modal de login" class="absolute top-5 right-5 p-2 rounded-full text-brand-muted hover:bg-brand-beige hover:text-brand-dark transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-11 h-11 rounded-2xl bg-[#1B4329] text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="login-modal-title" class="font-serif text-2xl font-bold text-[#1B4329]">Acesso Restrito</h2>
+            <p class="text-xs text-brand-muted">Área exclusiva da coordenação e bolsistas</p>
+          </div>
+        </div>
+
+        <form id="form-login" class="space-y-4">
+          <div>
+            <label for="login-email" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">E-mail Institucional / Admin</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="coordenacao@literufra.br" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Senha</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+          </div>
+
+          <div id="login-error" class="hidden rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700"></div>
+
+          <button type="submit" id="btn-login-submit" class="w-full py-3.5 px-5 rounded-xl bg-[#1B4329] hover:bg-[#13311E] text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>Entrar no Painel</span>
+          </button>
+        </form>
+
+        <p class="mt-5 text-[11px] text-center text-brand-muted leading-relaxed">
+          Visitantes não precisam de login para acompanhar a leitura do mês, agenda de eventos e nossa estante.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="fixed inset-0 bg-brand-darkDeep/60 backdrop-blur-sm" data-close-modal="confirm-modal"></div>
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="modal-animate relative w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl border border-brand-dark/15">
+        <h3 id="confirm-modal-title" class="font-serif text-xl font-bold text-[#1B4329]">Confirmar exclusão</h3>
+        <p id="confirm-modal-message" class="text-sm text-brand-muted mt-2 leading-relaxed">Tem certeza que deseja remover este item?</p>
+        <div class="mt-6 flex items-center justify-end gap-2.5">
+          <button type="button" data-close-modal="confirm-modal" class="px-4 py-2 rounded-xl border border-brand-dark/15 text-sm font-semibold text-brand-dark hover:bg-brand-beige transition">
+            Cancelar
+          </button>
+          <button type="button" id="btn-confirm-delete" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">
+            Excluir
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container de Notificações Toast -->
+  <div id="toast-container" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"></div>
+
+  <!-- Script Modular Principal -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
