@@ -178,25 +178,58 @@ h1, h2, h3, h4, .font-serif-editorial {
 .cat-encontro-mensal {
   background-color: rgba(27, 67, 41, 0.1);
   color: #1B4329;
-  border-color: rgba(27, 67, 41, 0.2);
+  border-color: rgba(27, 67, 41, 0.22);
 }
 
-.cat-papo-xibe {
-  background-color: rgba(166, 91, 50, 0.12);
-  color: #8C4A26;
-  border-color: rgba(166, 91, 50, 0.25);
-}
-
+.cat-dialogos-literarios,
 .cat-dialogos {
   background-color: rgba(78, 139, 94, 0.14);
   color: #2B623B;
   border-color: rgba(78, 139, 94, 0.28);
 }
 
-.cat-circuito-livro {
-  background-color: rgba(154, 107, 44, 0.14);
-  color: #7C5117;
-  border-color: rgba(154, 107, 44, 0.28);
+.cat-participacao-convidado {
+  background-color: rgba(166, 91, 50, 0.12);
+  color: #8C4A26;
+  border-color: rgba(166, 91, 50, 0.28);
+}
+
+/* Card compacto de Participações & Eventos Convidados */
+.guest-event-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(27, 67, 41, 0.1);
+  border-left: 4px solid var(--brand-olive);
+  border-radius: 1rem;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.guest-event-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(27, 67, 41, 0.08);
+  border-left-color: var(--brand-terracotta);
+}
+
+/* Cards da Galeria de Fotos & Lightbox */
+.gallery-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(27, 67, 41, 0.1);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(27, 67, 41, 0.06);
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(27, 67, 41, 0.13);
+}
+
+.gallery-card img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gallery-card:hover img {
+  transform: scale(1.04);
 }
 
 /* Botões de filtro */

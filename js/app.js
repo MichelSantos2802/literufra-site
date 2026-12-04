@@ -9,6 +9,7 @@ import {
   doc,
   setDoc,
   addDoc,
+  updateDoc,
   deleteDoc,
   onSnapshot,
   serverTimestamp
@@ -20,6 +21,9 @@ import {
 
 // Atualize aqui o link oficial do Google Formulários de inscrição do LiterUFRA
 const INSCRICAO_FORM_URL = "https://docs.google.com/forms/";
+
+// Atualize aqui o e-mail oficial exibido na seção Fale Conosco
+const LITERUFRA_EMAIL = "literufra@ufra.edu.br";
 
 const FALLBACK_LEITURA = {
   titulo: "Harry Potter e a Pedra Filosofal",
@@ -46,38 +50,62 @@ const FALLBACK_EVENTOS = [
   {
     id: "demo-2",
     isDemo: true,
-    titulo: "Papo Xibé",
-    categoria: "Papo Xibé",
+    titulo: "Diálogos Literários: Literatura Amazônica & Memórias",
+    categoria: "Diálogos Literários",
     data: "2026-12-10",
     horario: "19:00",
     modalidade: "Online",
     local: "Transmissão via Google Meet (link nos grupos do clube)",
     descricao:
-      "Conversa afetiva e bem paraense sobre literatura amazônica, oralidade e autorias do Norte."
+      "Conversa afetiva sobre narrativas da Amazônia, oralidade e autorias do Norte que encantam nossas estantes."
   },
   {
     id: "demo-3",
     isDemo: true,
-    titulo: "Diálogos LiterUFRA",
-    categoria: "Diálogos",
+    titulo: "Diálogos Literários: Mediação de Leitura na Universidade",
+    categoria: "Diálogos Literários",
     data: "2026-12-14",
     horario: "16:00",
-    modalidade: "Online",
-    local: "Canal do YouTube e Google Meet",
+    modalidade: "Presencial no Campus",
+    local: "Auditório Central — UFRA Capitão Poço",
     descricao:
-      "Bate-papo aberto com convidados sobre mediação de leitura, bibliotecas vivas e formação de leitores."
+      "Bate-papo aberto com convidados sobre formação de leitores, bibliotecas vivas e clubes de leitura comunitários."
   },
   {
     id: "demo-4",
     isDemo: true,
-    titulo: "Circuito do Livro",
-    categoria: "Circuito do Livro",
+    titulo: "Feira Literária de Capitão Poço — Mesa de Clubes de Leitura",
+    categoria: "Participação / Convidado",
     data: "2026-12-20",
     horario: "09:30",
     modalidade: "Presencial no Campus",
-    local: "Hall de Convivência — UFRA Capitão Poço",
+    local: "Praça Matriz de Capitão Poço",
     descricao:
-      "Troca-troca solidário de livros gratuito e aberto a toda a comunidade de Capitão Poço."
+      "O LiterUFRA participa como clube convidado compartilhando a trajetória de democratização da leitura desde 2021."
+  }
+];
+
+const FALLBACK_GALERIA = [
+  {
+    id: "demo-g1",
+    isDemo: true,
+    titulo: "Encontro Mensal na Biblioteca do Campus Capitão Poço",
+    data: "2026-11-22",
+    imagemUrl: ""
+  },
+  {
+    id: "demo-g2",
+    isDemo: true,
+    titulo: "Roda de Conversa — Diálogos Literários",
+    data: "2026-10-18",
+    imagemUrl: ""
+  },
+  {
+    id: "demo-g3",
+    isDemo: true,
+    titulo: "Ação Cultural e Troca de Livros no Campus",
+    data: "2026-09-14",
+    imagemUrl: ""
   }
 ];
 
@@ -133,12 +161,18 @@ const state = {
   leituraAtual: { ...FALLBACK_LEITURA },
   eventosFirestore: [],
   livrosFirestore: [],
+  galeriaFirestore: [],
+  mensagensFirestore: [],
   eventosLoaded: false,
   livrosLoaded: false,
+  galeriaLoaded: false,
+  mensagensLoaded: false,
   activeFilter: "Todos",
   estanteQuery: "",
   adminPanelVisible: true,
-  pendingDeleteAction: null
+  pendingDeleteAction: null,
+  lightboxIndex: -1,
+  unsubscribeMensagens: null
 };
 
 /* ==========================================================================
@@ -260,16 +294,78 @@ function formatTime(timeStr = "") {
   return timeStr;
 }
 
+function createGalleryFallbackSvg(titulo = "Registro LiterUFRA", dataLabel = "", variantIndex = 0) {
+  const scenes = [
+    { bg: "#EFECE1", hill: "#DCE5D5", accent: "#1B4329", secondary: "#A65B32" },
+    { bg: "#E9E5D6", hill: "#D5DFCE", accent: "#4E8B5E", secondary: "#1B4329" },
+    { bg: "#F1EEE4", hill: "#E2DCC8", accent: "#7A8B53", secondary: "#A65B32" }
+  ];
+  const palette = scenes[Math.abs(variantIndex) % scenes.length];
+  const safeTitle = escapeHtml(String(titulo || "Memórias do LiterUFRA").slice(0, 38));
+  const safeDate = escapeHtml(String(dataLabel || "UFRA Capitão Poço"));
+
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+      <rect width="640" height="480" fill="${palette.bg}" />
+      <path d="M0 360 Q180 300 360 348 T640 326 L640 480 L0 480 Z" fill="${palette.hill}" />
+      <rect x="28" y="28" width="584" height="424" rx="18" fill="none" stroke="${palette.accent}" stroke-width="1.5" opacity="0.25" />
+      <!-- Ramo superior esquerdo -->
+      <path d="M36 42 C82 64, 114 98, 138 142" stroke="#1B4329" stroke-width="2.5" stroke-linecap="round" opacity="0.35"/>
+      <path d="M68 64 C96 42, 132 48, 146 72 C118 86, 88 82, 68 64 Z" fill="#4E8B5E" opacity="0.45"/>
+      <path d="M98 98 C72 114, 66 146, 90 162 C112 146, 116 118, 98 98 Z" fill="#7A8B53" opacity="0.45"/>
+      <!-- Ilustração central: câmera/livro editorial -->
+      <circle cx="320" cy="204" r="66" fill="#FFFFFF" opacity="0.88" />
+      <path d="M276 220 C294 206, 308 206, 320 220 C332 206, 346 206, 364 220 L360 242 C344 232, 330 232, 320 242 C310 232, 296 232, 280 242 Z" fill="${palette.accent}" opacity="0.92" />
+      <path d="M320 198 C326 176, 346 164, 360 156 C340 160, 322 172, 320 198 Z" fill="#4E8B5E" />
+      <circle cx="320" cy="184" r="10" fill="${palette.secondary}" opacity="0.9" />
+      <!-- Texto -->
+      <text x="320" y="316" text-anchor="middle" fill="#1B4329" font-family="Georgia, serif" font-size="22" font-weight="700">${safeTitle}</text>
+      <text x="320" y="348" text-anchor="middle" fill="#515D54" font-family="sans-serif" font-size="14" font-weight="600">${safeDate}</text>
+      <text x="320" y="408" text-anchor="middle" fill="${palette.secondary}" font-family="sans-serif" font-size="12" letter-spacing="3" font-weight="700">REGISTRO • LITERUFRA</text>
+    </svg>
+  `.trim();
+
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+function formatTimestamp(ts) {
+  if (!ts) return "Agora mesmo";
+  const dateObj =
+    typeof ts.toDate === "function"
+      ? ts.toDate()
+      : ts.seconds
+      ? new Date(ts.seconds * 1000)
+      : new Date(ts);
+  if (Number.isNaN(dateObj.getTime())) return "Data indisponível";
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(dateObj);
+}
+
+function normalizeEventCategory(categoria = "") {
+  const raw = String(categoria || "").trim();
+  if (raw === "Diálogos" || raw === "Diálogos Literários") {
+    return "Diálogos Literários";
+  }
+  if (raw === "Participação / Convidado") {
+    return "Participação / Convidado";
+  }
+  return "Encontro Mensal";
+}
+
 function getCategoryClass(categoria = "") {
-  switch (categoria) {
+  const normalized = normalizeEventCategory(categoria);
+  switch (normalized) {
     case "Encontro Mensal":
       return "cat-encontro-mensal";
-    case "Papo Xibé":
-      return "cat-papo-xibe";
-    case "Diálogos":
-      return "cat-dialogos";
-    case "Circuito do Livro":
-      return "cat-circuito-livro";
+    case "Diálogos Literários":
+      return "cat-dialogos-literarios";
+    case "Participação / Convidado":
+      return "cat-participacao-convidado";
     default:
       return "cat-encontro-mensal";
   }
@@ -427,13 +523,12 @@ function getEventosParaExibicao() {
 }
 
 function createEventBotanicalIllustration(categoria = "") {
+  const normalized = normalizeEventCategory(categoria);
   const accent =
-    categoria === "Papo Xibé"
-      ? "#A65B32"
-      : categoria === "Diálogos"
+    normalized === "Diálogos Literários"
       ? "#4E8B5E"
-      : categoria === "Circuito do Livro"
-      ? "#7A8B53"
+      : normalized === "Participação / Convidado"
+      ? "#A65B32"
       : "#1B4329";
 
   return `
@@ -491,25 +586,116 @@ function createEventBotanicalIllustration(categoria = "") {
 
 function renderEventos() {
   const grid = document.getElementById("eventos-grid");
+  const convidadosGrid = document.getElementById("eventos-convidados-grid");
   if (!grid) return;
 
   const allEventos = getEventosParaExibicao();
+  const eventosClube = allEventos.filter(
+    (ev) => normalizeEventCategory(ev.categoria) !== "Participação / Convidado"
+  );
+  const eventosConvidados = allEventos.filter(
+    (ev) => normalizeEventCategory(ev.categoria) === "Participação / Convidado"
+  );
+
   const filtrados =
     state.activeFilter === "Todos"
-      ? allEventos
-      : allEventos.filter((ev) => ev.categoria === state.activeFilter);
+      ? eventosClube
+      : eventosClube.filter(
+          (ev) => normalizeEventCategory(ev.categoria) === state.activeFilter
+        );
 
   if (filtrados.length === 0) {
     grid.innerHTML = `
       <div class="col-span-full bg-white rounded-3xl border border-brand-dark/10 p-10 text-center">
-        <p class="font-serif text-xl font-bold text-brand-dark">Nenhum encontro nesta categoria no momento</p>
-        <p class="text-sm text-brand-muted mt-2">Selecione "Todos" para conferir toda a agenda cultural do LiterUFRA.</p>
+        <p class="font-serif text-xl font-bold text-brand-dark">Nenhum evento nesta categoria no momento</p>
+        <p class="text-sm text-brand-muted mt-2">Selecione "Todos" para conferir toda a programação organizada pelo LiterUFRA.</p>
+      </div>
+    `;
+  } else {
+    grid.innerHTML = filtrados
+      .map((ev) => {
+        const categoriaNorm = normalizeEventCategory(ev.categoria);
+        const dateInfo = formatEventDate(ev.data);
+        const horarioLabel = ev.horario ? String(ev.horario).slice(0, 5) : "A definir";
+        const localRaw = ev.local || ev.localOuLink || "";
+        const safeLink = isHttpUrl(localRaw) ? sanitizeUrl(localRaw) : "";
+        const modalidadeLabel = ev.modalidade || "Presencial no Campus";
+
+        const adminDeleteBtn =
+          state.user && !ev.isDemo
+            ? `<button type="button" data-delete-evento="${escapeHtml(ev.id)}" data-item-title="${escapeHtml(ev.titulo)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-[11px] font-semibold border border-red-200 transition">
+                 Excluir
+               </button>`
+            : "";
+
+        const linkRow = safeLink
+          ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#A65B32] hover:text-[#8C4A26] underline underline-offset-2">Acessar sala ↗</a>`
+          : "";
+
+        return `
+          <article class="event-editorial-card flex flex-col justify-between">
+            <div>
+              <!-- Topo ilustrado editorial botânico -->
+              ${createEventBotanicalIllustration(categoriaNorm)}
+
+              <!-- Corpo branco do card -->
+              <div class="p-5 bg-white">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border mb-2.5 ${getCategoryClass(categoriaNorm)}">
+                  ${escapeHtml(categoriaNorm)}
+                </span>
+                <h3 class="font-serif text-lg font-bold text-[#1B4329] leading-snug">
+                  ${escapeHtml(ev.titulo)}
+                </h3>
+
+                <!-- Data e horário com ícone de calendário -->
+                <div class="mt-3 flex items-center gap-2 text-xs text-[#515D54] font-medium">
+                  <svg class="w-4 h-4 text-[#4E8B5E] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span>${escapeHtml(dateInfo.formatted)} | ${escapeHtml(horarioLabel)}</span>
+                </div>
+
+                ${
+                  ev.descricao
+                    ? `<p class="mt-2.5 text-xs text-[#515D54] leading-relaxed line-clamp-2">${escapeHtml(ev.descricao)}</p>`
+                    : ""
+                }
+              </div>
+            </div>
+
+            <!-- Rodapé do card: pílula bege-clara (#EFECE1) de modalidade + ações -->
+            <div class="px-5 pb-5 pt-1 bg-white">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EFECE1] text-[#1B4329] text-xs font-semibold border border-[#1B4329]/10">
+                  <svg class="w-3.5 h-3.5 text-[#A65B32] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>${escapeHtml(modalidadeLabel)}</span>
+                </span>
+                ${adminDeleteBtn}
+              </div>
+              ${linkRow}
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  // Renderiza área secundária discreta: Participações & Eventos Convidados
+  if (!convidadosGrid) return;
+
+  if (eventosConvidados.length === 0) {
+    convidadosGrid.innerHTML = `
+      <div class="col-span-full rounded-2xl bg-white/80 border border-dashed border-[#1B4329]/15 p-5 text-xs sm:text-sm text-[#515D54]">
+        Nenhuma participação como convidado agendada no momento. Acompanhe nossas redes para novas parcerias!
       </div>
     `;
     return;
   }
 
-  grid.innerHTML = filtrados
+  convidadosGrid.innerHTML = eventosConvidados
     .map((ev) => {
       const dateInfo = formatEventDate(ev.data);
       const horarioLabel = ev.horario ? String(ev.horario).slice(0, 5) : "A definir";
@@ -524,52 +710,39 @@ function renderEventos() {
              </button>`
           : "";
 
-      const linkRow = safeLink
-        ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#A65B32] hover:text-[#8C4A26] underline underline-offset-2">Acessar sala ↗</a>`
-        : "";
+      const localText = safeLink
+        ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="text-[#A65B32] hover:underline font-semibold">Acessar link ↗</a>`
+        : escapeHtml(localRaw);
 
       return `
-        <article class="event-editorial-card flex flex-col justify-between">
+        <article class="guest-event-card p-4 sm:p-5 flex flex-col justify-between gap-3">
           <div>
-            <!-- Topo ilustrado editorial botânico -->
-            ${createEventBotanicalIllustration(ev.categoria)}
-
-            <!-- Corpo branco do card -->
-            <div class="p-5 bg-white">
-              <h3 class="font-serif text-lg font-bold text-[#1B4329] leading-snug">
-                ${escapeHtml(ev.titulo)}
-              </h3>
-
-              <!-- Data e horário com ícone de calendário -->
-              <div class="mt-3 flex items-center gap-2 text-xs text-[#515D54] font-medium">
-                <svg class="w-4 h-4 text-[#4E8B5E] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <div class="flex items-start justify-between gap-3">
+              <h4 class="font-serif text-base font-bold text-[#1B4329] leading-snug">${escapeHtml(ev.titulo)}</h4>
+              ${adminDeleteBtn}
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#515D54]">
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <svg class="w-3.5 h-3.5 text-[#4E8B5E]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                <span>${escapeHtml(dateInfo.formatted)} | ${escapeHtml(horarioLabel)}</span>
-              </div>
-
-              ${
-                ev.descricao
-                  ? `<p class="mt-2.5 text-xs text-[#515D54] leading-relaxed line-clamp-2">${escapeHtml(ev.descricao)}</p>`
-                  : ""
-              }
-            </div>
-          </div>
-
-          <!-- Rodapé do card: pílula bege-clara (#EFECE1) de modalidade + ações -->
-          <div class="px-5 pb-5 pt-1 bg-white">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EFECE1] text-[#1B4329] text-xs font-semibold border border-[#1B4329]/10">
-                <svg class="w-3.5 h-3.5 text-[#A65B32] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                ${escapeHtml(dateInfo.formatted)} | ${escapeHtml(horarioLabel)}
+              </span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EFECE1] text-[#1B4329] font-semibold">
+                <svg class="w-3 h-3 text-[#A65B32]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                <span>${escapeHtml(modalidadeLabel)}</span>
+                ${escapeHtml(modalidadeLabel)}
               </span>
-              ${adminDeleteBtn}
             </div>
-            ${linkRow}
+            ${
+              ev.descricao
+                ? `<p class="mt-2 text-xs text-[#515D54] leading-relaxed line-clamp-2">${escapeHtml(ev.descricao)}</p>`
+                : ""
+            }
           </div>
+          ${localText ? `<p class="text-[11px] text-[#515D54] border-t border-[#1B4329]/8 pt-2">${localText}</p>` : ""}
         </article>
       `;
     })
@@ -832,6 +1005,318 @@ function initFirestoreListeners() {
       renderAdminLivrosList();
     }
   );
+
+  // 4. Galeria de Fotos: coleção galeria_fotos
+  const galeriaRef = collection(db, "galeria_fotos");
+  onSnapshot(
+    galeriaRef,
+    (snapshot) => {
+      const items = snapshot.docs.map((docSnap) => ({
+        id: docSnap.id,
+        ...docSnap.data()
+      }));
+
+      items.sort((a, b) => {
+        const dateA = a.data || "";
+        const dateB = b.data || "";
+        if (dateA !== dateB) return dateB.localeCompare(dateA);
+        const tsA = a.createdAt?.seconds || 0;
+        const tsB = b.createdAt?.seconds || 0;
+        return tsB - tsA;
+      });
+
+      state.galeriaFirestore = items;
+      state.galeriaLoaded = true;
+      renderGaleria();
+      renderAdminGaleriaList();
+    },
+    () => {
+      state.galeriaLoaded = true;
+      renderGaleria();
+      renderAdminGaleriaList();
+    }
+  );
+}
+
+/* ==========================================================================
+   Renderização: Galeria de Fotos & Lightbox
+   ========================================================================== */
+
+function getGaleriaParaExibicao() {
+  if (state.galeriaFirestore.length > 0) {
+    return state.galeriaFirestore;
+  }
+  return FALLBACK_GALERIA;
+}
+
+function applyGalleryImage(imgEl, imagemUrl, titulo, dataFormatted, idx = 0) {
+  if (!imgEl) return;
+  const fallbackSrc = createGalleryFallbackSvg(titulo, dataFormatted, idx);
+  const safeSrc = sanitizeUrl(imagemUrl);
+  imgEl.onerror = () => {
+    imgEl.onerror = null;
+    imgEl.src = fallbackSrc;
+  };
+  imgEl.src = safeSrc || fallbackSrc;
+}
+
+function renderGaleria() {
+  const grid = document.getElementById("galeria-grid");
+  if (!grid) return;
+
+  const fotos = getGaleriaParaExibicao();
+  grid.innerHTML = fotos
+    .map((foto, idx) => {
+      const dateInfo = formatEventDate(foto.data);
+      const fallbackSrc = createGalleryFallbackSvg(foto.titulo, dateInfo.formatted, idx);
+      const safeSrc = sanitizeUrl(foto.imagemUrl) || fallbackSrc;
+      const adminDeleteBtn =
+        state.user && !foto.isDemo
+          ? `<button type="button" data-delete-foto="${escapeHtml(foto.id)}" data-item-title="${escapeHtml(foto.titulo)}" title="Excluir foto" class="absolute top-3 right-3 z-10 p-1.5 rounded-lg bg-red-600/95 hover:bg-red-700 text-white shadow-md transition">
+               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+               </svg>
+             </button>`
+          : "";
+
+      return `
+        <article class="gallery-card group relative flex flex-col">
+          ${adminDeleteBtn}
+          <button type="button" data-open-lightbox="${idx}" class="text-left flex flex-col flex-1 focus:outline-none">
+            <div class="relative aspect-[4/3] overflow-hidden bg-[#E2DCC8]">
+              <img
+                src="${escapeHtml(safeSrc)}"
+                alt="${escapeHtml(foto.titulo || "Foto do LiterUFRA")}"
+                loading="lazy"
+                data-gallery-title="${escapeHtml(foto.titulo)}"
+                data-gallery-date="${escapeHtml(dateInfo.formatted)}"
+                data-gallery-idx="${idx}"
+                class="gallery-thumb-img w-full h-full object-cover"
+              />
+              <div class="absolute inset-0 bg-[#1B4329]/0 group-hover:bg-[#1B4329]/20 transition-colors flex items-center justify-center">
+                <span class="opacity-0 group-hover:opacity-100 transition-opacity px-3 py-1.5 rounded-full bg-white/95 text-[#1B4329] text-xs font-bold shadow-md">
+                  Ampliar registro
+                </span>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 bg-white flex-1 flex flex-col justify-between">
+              <h3 class="font-serif text-base sm:text-lg font-bold text-[#1B4329] leading-snug group-hover:text-[#A65B32] transition-colors">
+                ${escapeHtml(foto.titulo)}
+              </h3>
+              <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#515D54]">
+                <svg class="w-3.5 h-3.5 text-[#A65B32] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>${escapeHtml(dateInfo.formatted)}</span>
+              </p>
+            </div>
+          </button>
+        </article>
+      `;
+    })
+    .join("");
+
+  grid.querySelectorAll(".gallery-thumb-img").forEach((img) => {
+    img.addEventListener(
+      "error",
+      () => {
+        img.src = createGalleryFallbackSvg(
+          img.dataset.galleryTitle,
+          img.dataset.galleryDate,
+          Number(img.dataset.galleryIdx || 0)
+        );
+      },
+      { once: true }
+    );
+  });
+}
+
+function openLightbox(index) {
+  const fotos = getGaleriaParaExibicao();
+  if (!fotos.length) return;
+  const safeIndex = ((index % fotos.length) + fotos.length) % fotos.length;
+  state.lightboxIndex = safeIndex;
+
+  const foto = fotos[safeIndex];
+  const dateInfo = formatEventDate(foto.data);
+  const imgEl = document.getElementById("lightbox-img");
+  const titleEl = document.getElementById("lightbox-titulo");
+  const dateEl = document.getElementById("lightbox-data");
+  const counterEl = document.getElementById("lightbox-counter");
+  const prevBtn = document.getElementById("lightbox-prev");
+  const nextBtn = document.getElementById("lightbox-next");
+
+  if (imgEl) {
+    imgEl.alt = foto.titulo || "Foto ampliada do LiterUFRA";
+    applyGalleryImage(imgEl, foto.imagemUrl, foto.titulo, dateInfo.formatted, safeIndex);
+  }
+  if (titleEl) titleEl.textContent = foto.titulo || "Registro do LiterUFRA";
+  if (dateEl) dateEl.textContent = dateInfo.formatted;
+  if (counterEl) counterEl.textContent = `${safeIndex + 1} de ${fotos.length}`;
+  prevBtn?.classList.toggle("hidden", fotos.length <= 1);
+  nextBtn?.classList.toggle("hidden", fotos.length <= 1);
+
+  openModal("lightbox-modal");
+}
+
+function stepLightbox(delta) {
+  const modal = document.getElementById("lightbox-modal");
+  if (!modal || modal.classList.contains("hidden")) return;
+  openLightbox(state.lightboxIndex + delta);
+}
+
+function renderAdminGaleriaList() {
+  const listEl = document.getElementById("admin-galeria-list");
+  const countEl = document.getElementById("admin-galeria-count");
+  if (!listEl) return;
+
+  const fotos = state.galeriaFirestore;
+  if (countEl) {
+    countEl.textContent = `${fotos.length} ${fotos.length === 1 ? "foto" : "fotos"}`;
+  }
+
+  if (fotos.length === 0) {
+    listEl.innerHTML = `
+      <div class="rounded-2xl bg-brand-beige border border-dashed border-brand-dark/20 p-5 text-sm text-brand-muted">
+        Nenhuma foto salva no Firestore ainda. O site está exibindo registros ilustrativos iniciais. Adicione a primeira foto ao lado!
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = fotos
+    .map((foto, idx) => {
+      const dateInfo = formatEventDate(foto.data);
+      const fallbackSrc = createGalleryFallbackSvg(foto.titulo, dateInfo.formatted, idx);
+      const safeSrc = sanitizeUrl(foto.imagemUrl) || fallbackSrc;
+      return `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-brand-beige/70 border border-brand-dark/10">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${escapeHtml(safeSrc)}" alt="" class="w-16 h-12 rounded-lg object-cover shrink-0 border border-brand-dark/10 bg-brand-sand" />
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-brand-dark truncate">${escapeHtml(foto.titulo)}</p>
+              <p class="text-xs text-brand-muted truncate">${escapeHtml(dateInfo.formatted)}</p>
+            </div>
+          </div>
+          <button type="button" data-delete-foto="${escapeHtml(foto.id)}" data-item-title="${escapeHtml(foto.titulo)}" class="shrink-0 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-semibold border border-red-200 transition">
+            Excluir
+          </button>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+/* ==========================================================================
+   Renderização & Listener Privado: Mensagens Recebidas (mensagens_contato)
+   ========================================================================== */
+
+function startMensagensListener() {
+  stopMensagensListener();
+  const mensagensRef = collection(db, "mensagens_contato");
+  state.unsubscribeMensagens = onSnapshot(
+    mensagensRef,
+    (snapshot) => {
+      const items = snapshot.docs.map((docSnap) => ({
+        id: docSnap.id,
+        ...docSnap.data()
+      }));
+
+      items.sort((a, b) => {
+        const tsA = a.createdAt?.seconds || 0;
+        const tsB = b.createdAt?.seconds || 0;
+        return tsB - tsA;
+      });
+
+      state.mensagensFirestore = items;
+      state.mensagensLoaded = true;
+      renderAdminMensagensList();
+    },
+    () => {
+      state.mensagensLoaded = true;
+      renderAdminMensagensList();
+    }
+  );
+}
+
+function stopMensagensListener() {
+  if (typeof state.unsubscribeMensagens === "function") {
+    state.unsubscribeMensagens();
+    state.unsubscribeMensagens = null;
+  }
+  state.mensagensFirestore = [];
+  state.mensagensLoaded = false;
+  renderAdminMensagensList();
+}
+
+function renderAdminMensagensList() {
+  const listEl = document.getElementById("admin-mensagens-list");
+  const countEl = document.getElementById("admin-mensagens-count");
+  const unreadBadge = document.getElementById("admin-mensagens-unread-badge");
+
+  const mensagens = state.mensagensFirestore;
+  const unreadCount = mensagens.filter((m) => !m.lida).length;
+
+  if (countEl) {
+    countEl.textContent = `${mensagens.length} ${mensagens.length === 1 ? "mensagem" : "mensagens"}`;
+  }
+  if (unreadBadge) {
+    unreadBadge.textContent = String(unreadCount);
+    unreadBadge.classList.toggle("hidden", unreadCount === 0);
+  }
+
+  if (!listEl) return;
+
+  if (mensagens.length === 0) {
+    listEl.innerHTML = `
+      <div class="rounded-2xl bg-brand-beige border border-dashed border-brand-dark/20 p-6 text-sm text-brand-muted text-center">
+        Nenhuma mensagem recebida pelo formulário de contato até o momento.
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = mensagens
+    .map((msg) => {
+      const isLida = Boolean(msg.lida);
+      const dataFmt = formatTimestamp(msg.createdAt);
+      const cardTone = isLida
+        ? "bg-brand-offwhite border-brand-dark/10 opacity-85"
+        : "bg-white border-[#A65B32]/35 shadow-sm";
+      const statusPill = isLida
+        ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-brand-beige text-brand-muted">Lida</span>`
+        : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#A65B32]/15 text-[#A65B32]">Nova</span>`;
+
+      return `
+        <article class="rounded-2xl border p-4 sm:p-5 transition ${cardTone}">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                ${statusPill}
+                <h4 class="font-serif text-base font-bold text-[#1B4329]">${escapeHtml(msg.assunto || "Sem assunto")}</h4>
+              </div>
+              <p class="text-xs text-[#515D54] mt-1">
+                De <strong class="text-[#1B4329]">${escapeHtml(msg.nome)}</strong>
+                • <a href="mailto:${escapeHtml(msg.email)}?subject=${encodeURIComponent("Re: " + (msg.assunto || "Contato LiterUFRA"))}" class="text-[#A65B32] hover:underline font-medium">${escapeHtml(msg.email)}</a>
+              </p>
+            </div>
+            <span class="text-[11px] text-[#515D54] shrink-0">${escapeHtml(dataFmt)}</span>
+          </div>
+
+          <p class="mt-3 text-sm text-[#1F2922] leading-relaxed whitespace-pre-line bg-[#F8F7F2] rounded-xl p-3.5 border border-[#1B4329]/8">${escapeHtml(msg.mensagem)}</p>
+
+          <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
+            <button type="button" data-toggle-msg-lida="${escapeHtml(msg.id)}" data-current-lida="${isLida ? "true" : "false"}" class="px-3 py-1.5 rounded-xl border border-[#1B4329]/15 bg-white hover:bg-[#EFECE1] text-[#1B4329] text-xs font-semibold transition">
+              ${isLida ? "Marcar como não lida" : "Marcar como lida"}
+            </button>
+            <button type="button" data-delete-msg="${escapeHtml(msg.id)}" data-item-title="${escapeHtml(msg.assunto || msg.nome)}" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-semibold border border-red-200 transition">
+              Excluir
+            </button>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
 }
 
 /* ==========================================================================
@@ -889,19 +1374,23 @@ function updateAuthUI(user) {
     if (footerAdminText) footerAdminText.textContent = "Ir para Painel Administrativo";
     quickEditBtn?.classList.remove("hidden");
     populateLeituraAdminForm(state.leituraAtual);
+    startMensagensListener();
   } else {
     topbar?.classList.add("hidden");
     adminPanel?.classList.add("hidden");
     if (navAdminText) navAdminText.textContent = "Acesso Restrito";
     if (footerAdminText) footerAdminText.textContent = "Acesso Restrito / Login Administrativo";
     quickEditBtn?.classList.add("hidden");
+    stopMensagensListener();
   }
 
   window.requestAnimationFrame(syncNavbarStickyOffset);
   renderEventos();
   renderEstante();
+  renderGaleria();
   renderAdminEventosList();
   renderAdminLivrosList();
+  renderAdminGaleriaList();
 }
 
 function openAdminSection(tabName = null) {
@@ -1059,6 +1548,131 @@ async function handleAddLivro(event) {
   }
 }
 
+async function handleAddFoto(event) {
+  event.preventDefault();
+  if (!state.user) {
+    showToast("Faça login administrativo para publicar fotos na galeria.", "error");
+    return;
+  }
+
+  const form = event.currentTarget;
+  const submitBtn = document.getElementById("btn-add-foto");
+  const payload = {
+    titulo: form.titulo.value.trim(),
+    data: form.data.value,
+    imagemUrl: form.imagemUrl.value.trim(),
+    createdAt: serverTimestamp(),
+    createdBy: state.user.email || "admin"
+  };
+
+  if (!payload.titulo || !payload.data || !payload.imagemUrl) {
+    showToast("Preencha legenda, data e URL da imagem.", "error");
+    return;
+  }
+
+  try {
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Publicando...";
+    }
+    await addDoc(collection(db, "galeria_fotos"), payload);
+    form.reset();
+    const previewImg = document.getElementById("admin-foto-preview");
+    applyGalleryImage(previewImg, "", "Prévia da Foto", "", 0);
+    showToast("Foto publicada na Galeria do LiterUFRA!");
+  } catch (error) {
+    showToast(getFirebaseErrorMessage(error), "error");
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = `
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Publicar Foto na Galeria
+      `;
+    }
+  }
+}
+
+async function handleSendContato(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submitBtn = document.getElementById("btn-enviar-contato");
+  const feedbackEl = document.getElementById("contato-feedback");
+
+  const payload = {
+    nome: form.nome.value.trim(),
+    email: form.email.value.trim(),
+    assunto: form.assunto.value.trim(),
+    mensagem: form.mensagem.value.trim(),
+    lida: false,
+    createdAt: serverTimestamp()
+  };
+
+  if (!payload.nome || !payload.email || !payload.assunto || !payload.mensagem) {
+    showToast("Preencha todos os campos do formulário de contato.", "error");
+    return;
+  }
+
+  if (feedbackEl) {
+    feedbackEl.classList.add("hidden");
+  }
+
+  try {
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Enviando mensagem...";
+    }
+
+    await addDoc(collection(db, "mensagens_contato"), payload);
+    form.reset();
+
+    if (feedbackEl) {
+      feedbackEl.className =
+        "rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium bg-emerald-50 border border-emerald-200 text-[#1B4329]";
+      feedbackEl.textContent =
+        "Mensagem enviada com sucesso! Agradecemos o contato — a coordenação do LiterUFRA responderá em breve.";
+      feedbackEl.classList.remove("hidden");
+    }
+    showToast("Mensagem enviada ao LiterUFRA!");
+  } catch (error) {
+    const errMsg =
+      error?.code === "permission-denied"
+        ? "Não foi possível gravar a mensagem no momento. Você também pode escrever diretamente para " + LITERUFRA_EMAIL + "."
+        : getFirebaseErrorMessage(error);
+    if (feedbackEl) {
+      feedbackEl.className =
+        "rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium bg-red-50 border border-red-200 text-red-700";
+      feedbackEl.textContent = errMsg;
+      feedbackEl.classList.remove("hidden");
+    }
+    showToast(errMsg, "error");
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = `
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+        </svg>
+        <span>Enviar Mensagem</span>
+      `;
+    }
+  }
+}
+
+async function handleToggleMensagemLida(docId, currentlyLida) {
+  if (!state.user) return;
+  try {
+    await updateDoc(doc(db, "mensagens_contato", docId), {
+      lida: !currentlyLida
+    });
+    showToast(!currentlyLida ? "Mensagem marcada como lida." : "Mensagem marcada como não lida.", "info");
+  } catch (error) {
+    showToast(getFirebaseErrorMessage(error), "error");
+  }
+}
+
 async function deleteFirestoreItem(collectionName, docId, successMessage) {
   if (!state.user) return;
   try {
@@ -1074,11 +1688,46 @@ async function deleteFirestoreItem(collectionName, docId, successMessage) {
    ========================================================================== */
 
 function initEventListeners() {
-  // Links de inscrição centralizados
+  // Links de inscrição e e-mail oficial centralizados
   const ctaHero = document.getElementById("cta-inscricao-hero");
   const ctaFooter = document.getElementById("cta-inscricao-footer");
   if (ctaHero) ctaHero.href = INSCRICAO_FORM_URL;
   if (ctaFooter) ctaFooter.href = INSCRICAO_FORM_URL;
+
+  const emailTextEl = document.getElementById("contato-email-text");
+  const emailMailtoEl = document.getElementById("contato-email-mailto");
+  const emailActionEl = document.getElementById("contato-email-action");
+  if (emailTextEl) emailTextEl.textContent = LITERUFRA_EMAIL;
+  if (emailMailtoEl) emailMailtoEl.href = `mailto:${LITERUFRA_EMAIL}`;
+  if (emailActionEl) emailActionEl.href = `mailto:${LITERUFRA_EMAIL}`;
+
+  // Botão copiar e-mail oficial
+  document.getElementById("btn-copy-email")?.addEventListener("click", async () => {
+    const labelEl = document.getElementById("btn-copy-email-label");
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(LITERUFRA_EMAIL);
+      } else {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = LITERUFRA_EMAIL;
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        tempInput.remove();
+      }
+      if (labelEl) {
+        labelEl.textContent = "E-mail copiado!";
+        window.setTimeout(() => {
+          labelEl.textContent = "Copiar e-mail";
+        }, 2200);
+      }
+      showToast(`E-mail ${LITERUFRA_EMAIL} copiado!`);
+    } catch {
+      showToast("Não foi possível copiar automaticamente. Use o botão de e-mail ao lado.", "error");
+    }
+  });
 
   // Ano atual no rodapé
   const yearEl = document.getElementById("current-year");
@@ -1218,10 +1867,33 @@ function initEventListeners() {
   leituraTituloInput?.addEventListener("input", updatePreview);
   leituraAutorInput?.addEventListener("input", updatePreview);
 
-  // Submissão dos formulários administrativos
+  // Pré-visualização ao vivo da foto da Galeria no painel admin
+  const fotoUrlInput = document.getElementById("foto-url");
+  const fotoTituloInput = document.getElementById("foto-titulo");
+  const updateFotoPreview = () => {
+    const previewImg = document.getElementById("admin-foto-preview");
+    applyGalleryImage(
+      previewImg,
+      fotoUrlInput?.value || "",
+      fotoTituloInput?.value || "Prévia da Foto",
+      "",
+      0
+    );
+  };
+  fotoUrlInput?.addEventListener("input", updateFotoPreview);
+  fotoTituloInput?.addEventListener("input", updateFotoPreview);
+  updateFotoPreview();
+
+  // Submissão dos formulários administrativos e público de contato
   document.getElementById("form-leitura-atual")?.addEventListener("submit", handleSaveLeitura);
   document.getElementById("form-novo-evento")?.addEventListener("submit", handleAddEvento);
   document.getElementById("form-novo-livro")?.addEventListener("submit", handleAddLivro);
+  document.getElementById("form-nova-foto")?.addEventListener("submit", handleAddFoto);
+  document.getElementById("form-contato")?.addEventListener("submit", handleSendContato);
+
+  // Controles do Lightbox
+  document.getElementById("lightbox-prev")?.addEventListener("click", () => stepLightbox(-1));
+  document.getElementById("lightbox-next")?.addEventListener("click", () => stepLightbox(1));
 
   // Filtros de Eventos
   document.getElementById("eventos-filtros")?.addEventListener("click", (e) => {
@@ -1264,6 +1936,42 @@ function initEventListeners() {
       return;
     }
 
+    const deleteFotoBtn = e.target.closest("[data-delete-foto]");
+    if (deleteFotoBtn) {
+      const id = deleteFotoBtn.dataset.deleteFoto;
+      const title = deleteFotoBtn.dataset.itemTitle || "esta foto";
+      openConfirmDelete(
+        `Deseja excluir o registro "${title}" da Galeria de Fotos?`,
+        () => deleteFirestoreItem("galeria_fotos", id, "Foto removida da galeria.")
+      );
+      return;
+    }
+
+    const toggleMsgBtn = e.target.closest("[data-toggle-msg-lida]");
+    if (toggleMsgBtn) {
+      const id = toggleMsgBtn.dataset.toggleMsgLida;
+      const currentLida = toggleMsgBtn.dataset.currentLida === "true";
+      handleToggleMensagemLida(id, currentLida);
+      return;
+    }
+
+    const deleteMsgBtn = e.target.closest("[data-delete-msg]");
+    if (deleteMsgBtn) {
+      const id = deleteMsgBtn.dataset.deleteMsg;
+      const title = deleteMsgBtn.dataset.itemTitle || "esta mensagem";
+      openConfirmDelete(
+        `Deseja excluir permanentemente a mensagem "${title}"?`,
+        () => deleteFirestoreItem("mensagens_contato", id, "Mensagem removida com sucesso.")
+      );
+      return;
+    }
+
+    const lightboxBtn = e.target.closest("[data-open-lightbox]");
+    if (lightboxBtn) {
+      openLightbox(Number(lightboxBtn.dataset.openLightbox || 0));
+      return;
+    }
+
     // Fechar modais via backdrop ou botão X
     const closeTarget = e.target.closest("[data-close-modal]");
     if (closeTarget) {
@@ -1281,11 +1989,16 @@ function initEventListeners() {
     }
   });
 
-  // Fechar modais com tecla ESC
+  // Fechar modais com tecla ESC e navegar Lightbox com setas
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeModal("login-modal");
       closeModal("confirm-modal");
+      closeModal("lightbox-modal");
+    } else if (e.key === "ArrowLeft") {
+      stepLightbox(-1);
+    } else if (e.key === "ArrowRight") {
+      stepLightbox(1);
     }
   });
 
