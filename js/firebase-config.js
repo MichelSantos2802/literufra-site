@@ -3,7 +3,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-aut
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAEGfcvfhORyisQ9CpLfTc2oyciCLL4ZMM",
+  apiKey: "AIzaSyAEGFcvfhORyisQ9CpLfTc2oyciCLL4ZMM",
   authDomain: "literufra-site.firebaseapp.com",
   projectId: "literufra-site",
   storageBucket: "literufra-site.firebasestorage.app",

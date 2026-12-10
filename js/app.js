@@ -19,8 +19,9 @@ import {
    Configurações Institucionais e Fallbacks
    ========================================================================== */
 
-// Atualize aqui o link oficial do Google Formulários de inscrição do LiterUFRA
-const INSCRICAO_FORM_URL = "https://docs.google.com/forms/";
+// Link oficial do Google Formulários de inscrição do LiterUFRA
+const INSCRICAO_FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSc8ggStzzzDjPug6HydapNhc9AeryyuFKz6p-TS2cWc6CJXow/viewform?usp=send_form";
 
 // Atualize aqui o e-mail oficial exibido na seção Fale Conosco
 const LITERUFRA_EMAIL = "literufra@ufra.edu.br";
@@ -377,18 +378,19 @@ function getFirebaseErrorMessage(error) {
     case "auth/invalid-credential":
     case "auth/wrong-password":
     case "auth/user-not-found":
-      return "E-mail ou senha incorretos. Verifique suas credenciais e tente novamente.";
+      return "E-mail ou senha incorretos.";
     case "auth/invalid-email":
       return "O formato do e-mail informado não é válido.";
     case "auth/user-disabled":
       return "Esta conta administrativa está desativada.";
     case "auth/too-many-requests":
-      return "Muitas tentativas de login. Aguarde alguns minutos e tente novamente.";
+      return "Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.";
     case "auth/network-request-failed":
-      return "Falha de conexão com a internet. Verifique sua rede e tente novamente.";
+      return "Falha de conexão com a internet.";
     case "permission-denied":
       return "Permissão negada no Firestore. Verifique se as regras de segurança permitem escrita para usuárias autenticadas.";
     default:
+      console.error("[LiterUFRA Firebase Error]", code || error);
       return "Não foi possível concluir a operação. Tente novamente em instantes.";
   }
 }
