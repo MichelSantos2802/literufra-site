@@ -165,11 +165,17 @@
               <button type="button" data-admin-tab="eventos" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
                 Eventos
               </button>
+              <button type="button" data-admin-tab="participacoes" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
+                Participações
+              </button>
               <button type="button" data-admin-tab="estante" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
                 Nossa Estante
               </button>
               <button type="button" data-admin-tab="galeria" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
                 Galeria de Fotos
+              </button>
+              <button type="button" data-admin-tab="quem-somos" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
+                Quem Somos
               </button>
               <button type="button" data-admin-tab="mensagens" class="admin-tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/20">
                 <span>Mensagens</span>
@@ -278,6 +284,40 @@
                     <label for="evento-descricao" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Descrição *</label>
                     <textarea id="evento-descricao" name="descricao" rows="3" required placeholder="Detalhes sobre o encontro, mediação ou convidados..." class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition"></textarea>
                   </div>
+
+                  <!-- Upload de Foto do Evento (opcional) -->
+                  <div class="rounded-2xl bg-brand-beige/65 border border-brand-dark/12 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <p class="text-xs font-bold uppercase tracking-wide text-brand-dark">Foto do Evento (opcional)</p>
+                        <p class="text-[11px] text-brand-muted mt-0.5">Envie uma foto do seu dispositivo OU cole um link direto</p>
+                      </div>
+                      <button id="btn-clear-evento-foto" type="button" class="hidden text-[11px] font-semibold text-red-700 hover:text-red-800 underline underline-offset-2">
+                        Remover arquivo
+                      </button>
+                    </div>
+
+                    <div>
+                      <label for="evento-foto-file" class="sr-only">Selecionar foto do evento no dispositivo</label>
+                      <input id="evento-foto-file" name="imagemFile" type="file" accept="image/*" class="block w-full text-xs text-brand-muted file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-[#1B4329] file:text-white file:text-xs file:font-semibold hover:file:bg-[#13311E] file:cursor-pointer cursor-pointer" />
+                    </div>
+
+                    <div>
+                      <label for="evento-foto-url" class="sr-only">Ou cole um link direto da foto do evento</label>
+                      <input id="evento-foto-url" name="imagemUrl" type="url" placeholder="Ou cole um link direto da imagem (https://...)" class="w-full px-3.5 py-2 rounded-xl border border-brand-dark/20 bg-white text-xs sm:text-sm transition" />
+                    </div>
+
+                    <!-- Prévia imediata da foto do evento -->
+                    <div class="flex items-center gap-3.5 pt-1">
+                      <div class="w-24 aspect-[16/10] rounded-xl overflow-hidden bg-brand-sand/80 shrink-0 border border-brand-dark/10">
+                        <img id="admin-evento-foto-preview" src="" alt="Prévia da foto do evento" class="w-full h-full object-cover" />
+                      </div>
+                      <p id="admin-evento-foto-status" class="text-xs text-brand-muted leading-relaxed">
+                        Nenhuma foto selecionada — será exibida a ilustração editorial padrão.
+                      </p>
+                    </div>
+                  </div>
+
                   <button type="submit" id="btn-add-evento" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-dark hover:bg-brand-darkDeep text-white text-sm font-semibold shadow-sm transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -294,6 +334,109 @@
                   </div>
                   <div id="admin-eventos-list" class="space-y-3 max-h-[430px] overflow-y-auto pr-1 custom-scroll">
                     <p class="text-sm text-brand-muted bg-brand-beige rounded-xl p-4">Carregando eventos...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ABA 2B: Participações & Eventos Convidados -->
+            <div id="admin-tab-participacoes" class="admin-tab-content hidden">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <form id="form-participacao" class="lg:col-span-6 space-y-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 id="participacao-form-title" class="font-serif text-xl font-bold text-brand-dark">Adicionar Participação / Evento Convidado</h3>
+                    <span class="text-[11px] text-brand-muted bg-brand-beige px-2.5 py-1 rounded-full border border-brand-dark/10 shrink-0">eventos</span>
+                  </div>
+
+                  <div>
+                    <label for="participacao-titulo" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Título do Evento / Participação *</label>
+                    <input id="participacao-titulo" name="titulo" type="text" required placeholder="Ex: Feira Literária de Capitão Poço — Mesa de Clubes" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="participacao-data" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Data *</label>
+                      <input id="participacao-data" name="data" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                    <div>
+                      <label for="participacao-horario" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Horário (opcional)</label>
+                      <input id="participacao-horario" name="horario" type="time" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="participacao-modalidade" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Modalidade *</label>
+                      <select id="participacao-modalidade" name="modalidade" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition">
+                        <option value="Presencial (Externo)">Presencial (Externo)</option>
+                        <option value="Presencial no Campus">Presencial no Campus</option>
+                        <option value="Online">Online</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="participacao-local" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Local / Instituição *</label>
+                      <input id="participacao-local" name="local" type="text" required placeholder="Ex: Praça Matriz ou Instituição parceira" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="participacao-descricao" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Descrição curta *</label>
+                    <textarea id="participacao-descricao" name="descricao" rows="3" required placeholder="Resumo da participação do LiterUFRA neste evento parceiro..." class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition"></textarea>
+                  </div>
+
+                  <!-- Upload de Foto da Participação (opcional) -->
+                  <div class="rounded-2xl bg-brand-beige/65 border border-brand-dark/12 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <p class="text-xs font-bold uppercase tracking-wide text-brand-dark">Foto da Participação (opcional)</p>
+                        <p class="text-[11px] text-brand-muted mt-0.5">Envie uma foto do seu dispositivo OU cole um link direto</p>
+                      </div>
+                      <button id="btn-clear-participacao-foto" type="button" class="hidden text-[11px] font-semibold text-red-700 hover:text-red-800 underline underline-offset-2">
+                        Remover foto
+                      </button>
+                    </div>
+
+                    <div>
+                      <label for="participacao-foto-file" class="sr-only">Selecionar foto da participação no dispositivo</label>
+                      <input id="participacao-foto-file" name="imagemFile" type="file" accept="image/*" class="block w-full text-xs text-brand-muted file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-[#1B4329] file:text-white file:text-xs file:font-semibold hover:file:bg-[#13311E] file:cursor-pointer cursor-pointer" />
+                    </div>
+
+                    <div>
+                      <label for="participacao-foto-url" class="sr-only">Ou cole um link direto da foto</label>
+                      <input id="participacao-foto-url" name="imagemUrl" type="url" placeholder="Ou cole um link direto da imagem (https://...)" class="w-full px-3.5 py-2 rounded-xl border border-brand-dark/20 bg-white text-xs sm:text-sm transition" />
+                    </div>
+
+                    <div class="flex items-center gap-3.5 pt-1">
+                      <div class="w-20 h-20 rounded-xl overflow-hidden bg-brand-sand/80 shrink-0 border border-brand-dark/10">
+                        <img id="admin-participacao-foto-preview" src="" alt="Prévia da foto da participação" class="w-full h-full object-cover" />
+                      </div>
+                      <p id="admin-participacao-foto-status" class="text-xs text-brand-muted leading-relaxed">
+                        Nenhuma foto selecionada — o card será exibido em formato compacto de texto.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="submit" id="btn-save-participacao" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-dark hover:bg-brand-darkDeep text-white text-sm font-semibold shadow-sm transition">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                      </svg>
+                      Publicar Participação
+                    </button>
+                    <button type="button" id="btn-cancel-edit-participacao" class="hidden px-4 py-2.5 rounded-xl border border-brand-dark/20 text-brand-dark hover:bg-brand-beige text-sm font-semibold transition">
+                      Cancelar edição
+                    </button>
+                  </div>
+                </form>
+
+                <!-- Lista de Participações no Firestore -->
+                <div class="lg:col-span-6">
+                  <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-serif text-xl font-bold text-brand-dark">Participações Cadastradas</h3>
+                    <span id="admin-participacoes-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-beige text-brand-dark border border-brand-dark/10">0 itens</span>
+                  </div>
+                  <div id="admin-participacoes-list" class="space-y-3 max-h-[500px] overflow-y-auto pr-1 custom-scroll">
+                    <p class="text-sm text-brand-muted bg-brand-beige rounded-xl p-4">Carregando participações...</p>
                   </div>
                 </div>
               </div>
@@ -354,23 +497,42 @@
                     <label for="foto-titulo" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Título / Legenda *</label>
                     <input id="foto-titulo" name="titulo" type="text" required placeholder="Ex: Roda de conversa do Encontro Mensal na Biblioteca" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label for="foto-data" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Data do Evento *</label>
-                      <input id="foto-data" name="data" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
-                    </div>
-                    <div>
-                      <label for="foto-url" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">URL da Imagem *</label>
-                      <input id="foto-url" name="imagemUrl" type="url" required placeholder="https://exemplo.com/foto-evento.jpg" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
-                    </div>
+                  <div>
+                    <label for="foto-data" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Data do Evento *</label>
+                    <input id="foto-data" name="data" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
                   </div>
 
-                  <!-- Prévia da foto -->
-                  <div class="rounded-2xl bg-brand-beige/75 border border-brand-dark/10 p-3 flex items-center gap-4">
-                    <div class="w-24 aspect-[4/3] rounded-xl overflow-hidden bg-brand-dark/10 shrink-0 border border-brand-dark/10">
-                      <img id="admin-foto-preview" src="" alt="Prévia da foto da galeria" class="w-full h-full object-cover" />
+                  <!-- Upload de Foto da Galeria ou URL -->
+                  <div class="rounded-2xl bg-brand-beige/65 border border-brand-dark/12 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <p class="text-xs font-bold uppercase tracking-wide text-brand-dark">Imagem da Galeria *</p>
+                        <p class="text-[11px] text-brand-muted mt-0.5">Envie uma foto do seu dispositivo OU cole um link direto</p>
+                      </div>
+                      <button id="btn-clear-foto-file" type="button" class="hidden text-[11px] font-semibold text-red-700 hover:text-red-800 underline underline-offset-2">
+                        Remover arquivo
+                      </button>
                     </div>
-                    <p class="text-xs text-brand-muted leading-relaxed">Cole o link direto de uma imagem hospedada (`.jpg`, `.png`, `.webp`) para visualizar a prévia antes de publicar na galeria.</p>
+
+                    <div>
+                      <label for="foto-file" class="sr-only">Selecionar foto da galeria no dispositivo</label>
+                      <input id="foto-file" name="imagemFile" type="file" accept="image/*" class="block w-full text-xs text-brand-muted file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-[#1B4329] file:text-white file:text-xs file:font-semibold hover:file:bg-[#13311E] file:cursor-pointer cursor-pointer" />
+                    </div>
+
+                    <div>
+                      <label for="foto-url" class="sr-only">Ou cole um link direto da imagem</label>
+                      <input id="foto-url" name="imagemUrl" type="url" placeholder="Ou cole um link direto da imagem (https://...)" class="w-full px-3.5 py-2 rounded-xl border border-brand-dark/20 bg-white text-xs sm:text-sm transition" />
+                    </div>
+
+                    <!-- Prévia da foto -->
+                    <div class="flex items-center gap-3.5 pt-1">
+                      <div class="w-24 aspect-[4/3] rounded-xl overflow-hidden bg-brand-sand/80 shrink-0 border border-brand-dark/10">
+                        <img id="admin-foto-preview" src="" alt="Prévia da foto da galeria" class="w-full h-full object-cover" />
+                      </div>
+                      <p id="admin-foto-status" class="text-xs text-brand-muted leading-relaxed">
+                        Envie uma foto do computador/celular ou cole um link direto para visualizar a prévia antes de publicar.
+                      </p>
+                    </div>
                   </div>
 
                   <button type="submit" id="btn-add-foto" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-dark hover:bg-brand-darkDeep text-white text-sm font-semibold shadow-sm transition">
@@ -406,6 +568,127 @@
               <div id="admin-mensagens-list" class="space-y-3.5 max-h-[440px] overflow-y-auto pr-1 custom-scroll">
                 <p class="text-sm text-brand-muted bg-brand-beige rounded-xl p-4">Carregando mensagens...</p>
               </div>
+            </div>
+
+            <!-- ABA 6: Quem Somos -->
+            <div id="admin-tab-quem-somos" class="admin-tab-content hidden">
+              <form id="form-quem-somos" class="space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-serif text-xl font-bold text-brand-dark">Editar Seção "Quem Somos / Sobre Nós"</h3>
+                    <p class="text-xs text-brand-muted mt-0.5">Os textos e destaques salvos aqui atualizam automaticamente a seção institucional da página inicial.</p>
+                  </div>
+                  <span class="text-xs text-brand-muted bg-brand-beige px-2.5 py-1 rounded-full border border-brand-dark/10">configuracoes_site / quem_somos</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  <!-- Coluna Esquerda do Formulário: Apresentação & Curadores -->
+                  <div class="lg:col-span-6 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div>
+                        <label for="qs-etiqueta" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Etiqueta Superior *</label>
+                        <input id="qs-etiqueta" name="etiqueta" type="text" required placeholder="Sobre Nós" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                      </div>
+                      <div class="sm:col-span-2">
+                        <label for="qs-titulo" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Título Principal *</label>
+                        <input id="qs-titulo" name="titulo" type="text" required placeholder="Semear leitura, cultivar encontros na Amazônia Paraense" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="qs-paragrafo-1" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Primeiro Parágrafo (História / Propósito) *</label>
+                      <textarea id="qs-paragrafo-1" name="paragrafo1" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition"></textarea>
+                    </div>
+
+                    <div>
+                      <label for="qs-paragrafo-2" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Segundo Parágrafo (Atuação / Parceria) *</label>
+                      <textarea id="qs-paragrafo-2" name="paragrafo2" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition"></textarea>
+                    </div>
+
+                    <div>
+                      <label for="qs-curadores-titulo" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Título do Bloco da Equipe *</label>
+                      <input id="qs-curadores-titulo" name="curadoresTitulo" type="text" required placeholder="Curadores do LiterUFRA" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+
+                    <div>
+                      <label for="qs-curadores" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Equipe de Curadores (1 por linha: Nome | Cargo) *</label>
+                      <textarea id="qs-curadores" name="curadoresTexto" rows="4" required placeholder="Aylana Almeida | Curadora&#10;Regiane Vanessa Baía | Curadora&#10;Felipe Rian | Curador" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm font-mono focus:bg-white transition"></textarea>
+                      <p class="text-[11px] text-brand-muted mt-1">Escreva um integrante por linha separando nome e função com <code>|</code>.</p>
+                    </div>
+                  </div>
+
+                  <!-- Coluna Direita do Formulário: Como Funciona, Destaque & Foto Opcional -->
+                  <div class="lg:col-span-6 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label for="qs-box-subtitulo" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Subtítulo do Quadro Verde *</label>
+                        <input id="qs-box-subtitulo" name="boxSubtitulo" type="text" required placeholder="Como funciona o clubinho?" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                      </div>
+                      <div>
+                        <label for="qs-destaque-titulo" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Título do Card de Destaque *</label>
+                        <input id="qs-destaque-titulo" name="destaqueTitulo" type="text" required placeholder="Aberto a toda comunidade" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="qs-box-titulo" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Título do Quadro Verde *</label>
+                      <input id="qs-box-titulo" name="boxTitulo" type="text" required placeholder="Leitura compartilhada sem pressão e com muito afeto" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition" />
+                    </div>
+
+                    <div>
+                      <label for="qs-pilares" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Tópicos / Pilares (1 por linha: Título: descrição) *</label>
+                      <textarea id="qs-pilares" name="pilaresTexto" rows="4" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition"></textarea>
+                    </div>
+
+                    <div>
+                      <label for="qs-destaque-texto" class="block text-xs font-semibold uppercase tracking-wide text-brand-muted mb-1.5">Texto do Card de Destaque *</label>
+                      <textarea id="qs-destaque-texto" name="destaqueTexto" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-brand-dark/20 bg-brand-offwhite text-sm focus:bg-white transition"></textarea>
+                    </div>
+
+                    <!-- Foto Opcional da Seção Quem Somos -->
+                    <div class="rounded-2xl bg-brand-beige/65 border border-brand-dark/12 p-4 space-y-3">
+                      <div class="flex items-center justify-between gap-2">
+                        <div>
+                          <p class="text-xs font-bold uppercase tracking-wide text-brand-dark">Foto da Seção (opcional)</p>
+                          <p class="text-[11px] text-brand-muted mt-0.5">Envie uma foto do seu dispositivo OU cole um link direto</p>
+                        </div>
+                        <button id="btn-clear-qs-foto" type="button" class="hidden text-[11px] font-semibold text-red-700 hover:text-red-800 underline underline-offset-2">
+                          Remover foto
+                        </button>
+                      </div>
+
+                      <div>
+                        <label for="qs-foto-file" class="sr-only">Selecionar foto para a seção Quem Somos</label>
+                        <input id="qs-foto-file" name="imagemFile" type="file" accept="image/*" class="block w-full text-xs text-brand-muted file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-[#1B4329] file:text-white file:text-xs file:font-semibold hover:file:bg-[#13311E] file:cursor-pointer cursor-pointer" />
+                      </div>
+
+                      <div>
+                        <label for="qs-foto-url" class="sr-only">Ou cole um link direto da foto</label>
+                        <input id="qs-foto-url" name="imagemUrl" type="url" placeholder="Ou cole um link direto da imagem (https://...)" class="w-full px-3.5 py-2 rounded-xl border border-brand-dark/20 bg-white text-xs sm:text-sm transition" />
+                      </div>
+
+                      <div class="flex items-center gap-3.5 pt-1">
+                        <div class="w-24 aspect-[16/10] rounded-xl overflow-hidden bg-brand-sand/80 shrink-0 border border-brand-dark/10">
+                          <img id="admin-qs-foto-preview" src="" alt="Prévia da foto da seção Quem Somos" class="w-full h-full object-cover" />
+                        </div>
+                        <p id="admin-qs-foto-status" class="text-xs text-brand-muted leading-relaxed">
+                          Nenhuma foto definida — a seção mantém apenas os cartões editoriais.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-brand-dark/10">
+                  <button type="submit" id="btn-save-quem-somos" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-terracotta hover:bg-brand-terracottaDark text-white text-sm font-semibold shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Salvar Alterações
+                  </button>
+                  <span class="text-xs text-brand-muted">As mudanças são refletidas imediatamente na seção Sobre Nós / Quem Somos.</span>
+                </div>
+              </form>
             </div>
           </div>
         </div>
@@ -487,7 +770,7 @@
             <div class="pt-3">
               <div class="rocco-seal-wrapper" aria-label="Clube Parceiro da Editora Rocco">
                 <div class="rocco-emblem-circle">
-                  <span class="font-serif italic font-bold text-[#1B4329] text-sm tracking-tight leading-none">Rocco</span>
+                  <img src="./assets/logo-rocco.jpg" alt="Logo oficial da Editora Rocco" class="w-full h-full object-contain rounded-full" />
                 </div>
                 <div class="rocco-ribbon-label">
                   <span class="block text-xs sm:text-sm font-bold tracking-wide leading-tight">Clube Parceiro da Editora Rocco</span>
@@ -634,9 +917,14 @@
                   </p>
                 </div>
               </div>
-              <span class="w-fit text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-[#515D54] border border-[#1B4329]/10">
-                Agenda Parceira
-              </span>
+              <div class="flex items-center gap-2">
+                <button id="btn-quick-manage-participacoes" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1B4329] hover:bg-[#13311E] text-white text-[11px] font-semibold transition">
+                  Gerenciar Participações
+                </button>
+                <span class="w-fit text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-[#515D54] border border-[#1B4329]/10">
+                  Agenda Parceira
+                </span>
+              </div>
             </div>
 
             <div id="eventos-convidados-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -656,22 +944,27 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <!-- História do Clube -->
           <div class="lg:col-span-7 space-y-5">
-            <span class="text-xs font-bold uppercase tracking-widest text-brand-terracotta">Sobre Nós</span>
-            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#1B4329] leading-tight">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span id="sobre-etiqueta" class="text-xs font-bold uppercase tracking-widest text-brand-terracotta">Sobre Nós</span>
+              <button id="btn-quick-edit-sobre" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1B4329] hover:bg-[#13311E] text-white text-[11px] font-semibold transition">
+                Editar Quem Somos
+              </button>
+            </div>
+            <h2 id="sobre-titulo" class="font-serif text-3xl sm:text-4xl font-bold text-[#1B4329] leading-tight">
               Semear leitura, cultivar encontros na Amazônia Paraense
             </h2>
             <div class="editorial-rule w-24"></div>
-            <p class="text-brand-muted leading-relaxed text-base">
+            <p id="sobre-paragrafo-1" class="text-brand-muted leading-relaxed text-base">
               O <strong class="text-brand-dark">Clube de Leitura LiterUFRA</strong> nasceu em <strong class="text-brand-dark">2021</strong> no Campus Capitão Poço da Universidade Federal Rural da Amazônia (UFRA), com o propósito de incentivar o hábito da leitura, fortalecer laços comunitários e democratizar o acesso à literatura dentro e fora dos muros da universidade.
             </p>
-            <p class="text-brand-muted leading-relaxed text-base">
+            <p id="sobre-paragrafo-2" class="text-brand-muted leading-relaxed text-base">
               Conduzido pelos curadores <strong class="text-brand-dark">Aylana Almeida</strong>, <strong class="text-brand-dark">Regiane Vanessa Baía</strong> e <strong class="text-brand-dark">Felipe Rian</strong>, o projeto transforma a paixão pelos livros em um espaço acolhedor, plural e totalmente gratuito. Hoje, o clubinho reúne estudantes, servidores, professores e leitores de toda a região — além de contar com o reconhecimento como <strong class="text-brand-dark">Clube Parceiro Oficial da Editora Rocco</strong>.
             </p>
 
             <!-- Curadores -->
             <div class="pt-4">
-              <p class="text-xs font-bold uppercase tracking-widest text-brand-dark/70 mb-3">Curadores do LiterUFRA</p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <p id="sobre-curadores-titulo" class="text-xs font-bold uppercase tracking-widest text-brand-dark/70 mb-3">Curadores do LiterUFRA</p>
+              <div id="sobre-curadores-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div class="bg-white rounded-2xl p-4 border border-brand-dark/10 shadow-sm">
                   <div class="w-9 h-9 rounded-full bg-brand-dark/10 text-brand-dark font-serif font-bold flex items-center justify-center mb-2.5">AA</div>
                   <h3 class="font-serif font-bold text-brand-dark text-base">Aylana Almeida</h3>
@@ -693,10 +986,15 @@
 
           <!-- Pilares e Formato do Clube -->
           <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+            <!-- Foto institucional opcional (exibida apenas quando definida no Painel Admin) -->
+            <div id="sobre-imagem-wrapper" class="hidden sm:col-span-2 lg:col-span-1 rounded-3xl overflow-hidden border border-brand-dark/12 shadow-md bg-white">
+              <img id="sobre-imagem-img" src="" alt="Registro do Clube de Leitura LiterUFRA" class="w-full h-56 object-cover" />
+            </div>
+
             <div class="bg-[#1B4329] text-white rounded-3xl p-6 sm:p-7 shadow-lg relative overflow-hidden">
-              <span class="inline-block text-xs font-semibold uppercase tracking-widest text-emerald-200 mb-2">Como funciona o clubinho?</span>
-              <h3 class="font-serif text-2xl font-bold leading-snug mb-4">Leitura compartilhada sem pressão e com muito afeto</h3>
-              <ul class="space-y-3 text-sm text-white/90">
+              <span id="sobre-box-subtitulo" class="inline-block text-xs font-semibold uppercase tracking-widest text-emerald-200 mb-2">Como funciona o clubinho?</span>
+              <h3 id="sobre-box-titulo" class="font-serif text-2xl font-bold leading-snug mb-4">Leitura compartilhada sem pressão e com muito afeto</h3>
+              <ul id="sobre-pilares-list" class="space-y-3 text-sm text-white/90">
                 <li class="flex items-start gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-brand-leaf/35 text-emerald-200 flex items-center justify-center shrink-0 mt-0.5">✓</span>
                   <span><strong>Encontro Mensal:</strong> escolhemos uma obra coletiva e nos reunimos para trocar percepções e histórias.</span>
@@ -719,8 +1017,8 @@
                 </svg>
               </div>
               <div>
-                <h4 class="font-serif font-bold text-brand-dark text-lg">Aberto a toda comunidade</h4>
-                <p class="text-xs sm:text-sm text-brand-muted mt-0.5">Não precisa ser estudante da UFRA para participar. Basta gostar de boas histórias!</p>
+                <h4 id="sobre-destaque-titulo" class="font-serif font-bold text-brand-dark text-lg">Aberto a toda comunidade</h4>
+                <p id="sobre-destaque-texto" class="text-xs sm:text-sm text-brand-muted mt-0.5">Não precisa ser estudante da UFRA para participar. Basta gostar de boas histórias!</p>
               </div>
             </div>
           </div>

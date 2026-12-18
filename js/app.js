@@ -153,6 +153,40 @@ const FALLBACK_LIVROS = [
   }
 ];
 
+const FALLBACK_QUEM_SOMOS = {
+  etiqueta: "Sobre Nós",
+  titulo: "Semear leitura, cultivar encontros na Amazônia Paraense",
+  paragrafo1:
+    "O Clube de Leitura LiterUFRA nasceu em 2021 no Campus Capitão Poço da Universidade Federal Rural da Amazônia (UFRA), com o propósito de incentivar o hábito da leitura, fortalecer laços comunitários e democratizar o acesso à literatura dentro e fora dos muros da universidade.",
+  paragrafo2:
+    "Conduzido pelos curadores Aylana Almeida, Regiane Vanessa Baía e Felipe Rian, o projeto transforma a paixão pelos livros em um espaço acolhedor, plural e totalmente gratuito. Hoje, o clubinho reúne estudantes, servidores, professores e leitores de toda a região — além de contar com o reconhecimento como Clube Parceiro Oficial da Editora Rocco.",
+  curadoresTitulo: "Curadores do LiterUFRA",
+  curadores: [
+    { nome: "Aylana Almeida", cargo: "Curadora" },
+    { nome: "Regiane Vanessa Baía", cargo: "Curadora" },
+    { nome: "Felipe Rian", cargo: "Curador" }
+  ],
+  boxSubtitulo: "Como funciona o clubinho?",
+  boxTitulo: "Leitura compartilhada sem pressão e com muito afeto",
+  pilares: [
+    {
+      titulo: "Encontro Mensal",
+      descricao: "escolhemos uma obra coletiva e nos reunimos para trocar percepções e histórias."
+    },
+    {
+      titulo: "Papo Xibé & Diálogos",
+      descricao: "conversas temáticas com identidade paraense e convidados especiais."
+    },
+    {
+      titulo: "Circuito do Livro",
+      descricao: "incentivo à circulação de livros, trocas e mediação cultural no Campus Capitão Poço."
+    }
+  ],
+  destaqueTitulo: "Aberto a toda comunidade",
+  destaqueTexto: "Não precisa ser estudante da UFRA para participar. Basta gostar de boas histórias!",
+  imagemUrl: ""
+};
+
 /* ==========================================================================
    Estado da Aplicação
    ========================================================================== */
@@ -160,6 +194,7 @@ const FALLBACK_LIVROS = [
 const state = {
   user: null,
   leituraAtual: { ...FALLBACK_LEITURA },
+  quemSomos: { ...FALLBACK_QUEM_SOMOS },
   eventosFirestore: [],
   livrosFirestore: [],
   galeriaFirestore: [],
@@ -173,7 +208,12 @@ const state = {
   adminPanelVisible: true,
   pendingDeleteAction: null,
   lightboxIndex: -1,
-  unsubscribeMensagens: null
+  unsubscribeMensagens: null,
+  pendingEventoImageDataUrl: "",
+  pendingGaleriaImageDataUrl: "",
+  pendingParticipacaoImageDataUrl: "",
+  pendingQuemSomosImageDataUrl: "",
+  editingParticipacaoId: null
 };
 
 /* ==========================================================================
@@ -205,6 +245,89 @@ function sanitizeUrl(url = "") {
 function isHttpUrl(value = "") {
   const trimmed = String(value || "").trim();
   return trimmed.startsWith("https://") || trimmed.startsWith("http://");
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () =>
+      reject(new Error("Não foi possível ler o arquivo selecionado. Tente novamente."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImageElement(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () =>
+      reject(new Error("Não foi possível processar esta imagem. Tente um arquivo JPG, PNG ou WebP."));
+    img.src = src;
+  });
+}
+
+/**
+ * Redimensiona proporcionalmente (máx. 900px) e comprime uma imagem para JPEG Base64 leve,
+ * compatível com o limite de 1 MiB por documento do Cloud Firestore (plano gratuito Spark).
+ */
+async function compressImageFileToDataUrl(
+  file,
+  { maxDimension = 900, quality = 0.75, targetMaxKb = 220, hardMaxKb = 650 } = {}
+) {
+  if (!file) {
+    throw new Error("Nenhum arquivo de imagem foi selecionado.");
+  }
+  if (!String(file.type || "").startsWith("image/")) {
+    throw new Error("Selecione um arquivo de imagem válido (JPG, PNG ou WebP).");
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error("O arquivo escolhido é muito grande (máximo 15 MB). Escolha uma foto menor.");
+  }
+
+  const rawDataUrl = await readFileAsDataUrl(file);
+  const img = await loadImageElement(rawDataUrl);
+
+  const renderCanvas = (limitPx, jpegQuality) => {
+    const longestSide = Math.max(img.width, img.height) || 1;
+    const scale = Math.min(1, limitPx / longestSide);
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("Seu navegador não suportou o processamento de imagem.");
+    }
+
+    // Fundo branco evita transparência preta ao converter PNG/WebP para JPEG
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const dataUrl = canvas.toDataURL("image/jpeg", jpegQuality);
+    const sizeKb = Math.round(dataUrl.length / 1024);
+    return { dataUrl, sizeKb, width, height };
+  };
+
+  let result = renderCanvas(maxDimension, quality);
+
+  // Compressão adaptativa caso a imagem fique acima do alvo ideal para o Firestore
+  if (result.sizeKb > targetMaxKb) {
+    result = renderCanvas(maxDimension, 0.62);
+  }
+  if (result.sizeKb > targetMaxKb) {
+    result = renderCanvas(720, 0.58);
+  }
+  if (result.sizeKb > hardMaxKb) {
+    throw new Error(
+      "A foto ainda ficou muito pesada para salvar no banco de dados. Tente outra imagem menor."
+    );
+  }
+
+  return result;
 }
 
 function createBookFallbackSvg(titulo = "LiterUFRA", autor = "Clube de Leitura", variantIndex = 0) {
@@ -621,6 +744,7 @@ function renderEventos() {
         const horarioLabel = ev.horario ? String(ev.horario).slice(0, 5) : "A definir";
         const localRaw = ev.local || ev.localOuLink || "";
         const safeLink = isHttpUrl(localRaw) ? sanitizeUrl(localRaw) : "";
+        const safePhoto = sanitizeUrl(ev.imagemUrl || ev.fotoUrl || "");
         const modalidadeLabel = ev.modalidade || "Presencial no Campus";
 
         const adminDeleteBtn =
@@ -634,11 +758,23 @@ function renderEventos() {
           ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#A65B32] hover:text-[#8C4A26] underline underline-offset-2">Acessar sala ↗</a>`
           : "";
 
+        const headerVisual = safePhoto
+          ? `<div class="event-photo-wrapper relative h-44 overflow-hidden bg-[#EFECE1] border-b border-[#1B4329]/8">
+               <img
+                 src="${escapeHtml(safePhoto)}"
+                 alt="Foto do evento ${escapeHtml(ev.titulo)}"
+                 loading="lazy"
+                 data-fallback-cat="${escapeHtml(categoriaNorm)}"
+                 class="event-card-photo w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+               />
+             </div>`
+          : createEventBotanicalIllustration(categoriaNorm);
+
         return `
-          <article class="event-editorial-card flex flex-col justify-between">
+          <article class="event-editorial-card group flex flex-col justify-between">
             <div>
-              <!-- Topo ilustrado editorial botânico -->
-              ${createEventBotanicalIllustration(categoriaNorm)}
+              <!-- Foto real do evento ou topo ilustrado editorial botânico -->
+              ${headerVisual}
 
               <!-- Corpo branco do card -->
               <div class="p-5 bg-white">
@@ -683,6 +819,20 @@ function renderEventos() {
         `;
       })
       .join("");
+
+    // Se alguma URL externa de foto de evento falhar, cai automaticamente para a ilustração botânica padrão
+    grid.querySelectorAll(".event-card-photo").forEach((img) => {
+      img.addEventListener(
+        "error",
+        () => {
+          const wrapper = img.closest(".event-photo-wrapper");
+          if (wrapper) {
+            wrapper.outerHTML = createEventBotanicalIllustration(img.dataset.fallbackCat || "");
+          }
+        },
+        { once: true }
+      );
+    });
   }
 
   // Renderiza área secundária discreta: Participações & Eventos Convidados
@@ -700,55 +850,75 @@ function renderEventos() {
   convidadosGrid.innerHTML = eventosConvidados
     .map((ev) => {
       const dateInfo = formatEventDate(ev.data);
-      const horarioLabel = ev.horario ? String(ev.horario).slice(0, 5) : "A definir";
+      const horarioLabel = ev.horario ? String(ev.horario).slice(0, 5) : "";
+      const dateTimeLabel = horarioLabel
+        ? `${dateInfo.formatted} | ${horarioLabel}`
+        : dateInfo.formatted;
       const localRaw = ev.local || ev.localOuLink || "";
       const safeLink = isHttpUrl(localRaw) ? sanitizeUrl(localRaw) : "";
+      const safePhoto = sanitizeUrl(ev.imagemUrl || ev.fotoUrl || "");
       const modalidadeLabel = ev.modalidade || "Presencial no Campus";
 
-      const adminDeleteBtn =
+      const adminActions =
         state.user && !ev.isDemo
-          ? `<button type="button" data-delete-evento="${escapeHtml(ev.id)}" data-item-title="${escapeHtml(ev.titulo)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-[11px] font-semibold border border-red-200 transition">
-               Excluir
-             </button>`
+          ? `<div class="flex items-center gap-1.5 shrink-0">
+               <button type="button" data-edit-participacao="${escapeHtml(ev.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EFECE1] hover:bg-[#1B4329] text-[#1B4329] hover:text-white text-[11px] font-semibold border border-[#1B4329]/15 transition">
+                 Editar
+               </button>
+               <button type="button" data-delete-evento="${escapeHtml(ev.id)}" data-item-title="${escapeHtml(ev.titulo)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-[11px] font-semibold border border-red-200 transition">
+                 Excluir
+               </button>
+             </div>`
           : "";
 
       const localText = safeLink
         ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="text-[#A65B32] hover:underline font-semibold">Acessar link ↗</a>`
         : escapeHtml(localRaw);
 
+      const guestThumb = safePhoto
+        ? `<img src="${escapeHtml(safePhoto)}" alt="Foto do evento ${escapeHtml(ev.titulo)}" loading="lazy" class="guest-event-thumb w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover shrink-0 border border-[#1B4329]/10 bg-[#EFECE1]" />`
+        : "";
+
       return `
         <article class="guest-event-card p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-start justify-between gap-3">
-              <h4 class="font-serif text-base font-bold text-[#1B4329] leading-snug">${escapeHtml(ev.titulo)}</h4>
-              ${adminDeleteBtn}
+          <div class="flex items-start gap-3.5">
+            ${guestThumb}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-3">
+                <h4 class="font-serif text-base font-bold text-[#1B4329] leading-snug">${escapeHtml(ev.titulo)}</h4>
+                ${adminActions}
+              </div>
+              <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#515D54]">
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                  <svg class="w-3.5 h-3.5 text-[#4E8B5E]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  ${escapeHtml(dateTimeLabel)}
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EFECE1] text-[#1B4329] font-semibold">
+                  <svg class="w-3 h-3 text-[#A65B32]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  ${escapeHtml(modalidadeLabel)}
+                </span>
+              </div>
+              ${
+                ev.descricao
+                  ? `<p class="mt-2 text-xs text-[#515D54] leading-relaxed line-clamp-2">${escapeHtml(ev.descricao)}</p>`
+                  : ""
+              }
             </div>
-            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#515D54]">
-              <span class="inline-flex items-center gap-1.5 font-medium">
-                <svg class="w-3.5 h-3.5 text-[#4E8B5E]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                ${escapeHtml(dateInfo.formatted)} | ${escapeHtml(horarioLabel)}
-              </span>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EFECE1] text-[#1B4329] font-semibold">
-                <svg class="w-3 h-3 text-[#A65B32]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                ${escapeHtml(modalidadeLabel)}
-              </span>
-            </div>
-            ${
-              ev.descricao
-                ? `<p class="mt-2 text-xs text-[#515D54] leading-relaxed line-clamp-2">${escapeHtml(ev.descricao)}</p>`
-                : ""
-            }
           </div>
           ${localText ? `<p class="text-[11px] text-[#515D54] border-t border-[#1B4329]/8 pt-2">${localText}</p>` : ""}
         </article>
       `;
     })
     .join("");
+
+  convidadosGrid.querySelectorAll(".guest-event-thumb").forEach((img) => {
+    img.addEventListener("error", () => img.remove(), { once: true });
+  });
 }
 
 function renderAdminEventosList() {
@@ -773,19 +943,88 @@ function renderAdminEventosList() {
   listEl.innerHTML = eventos
     .map((ev) => {
       const dateInfo = formatEventDate(ev.data);
+      const safePhoto = sanitizeUrl(ev.imagemUrl || ev.fotoUrl || "");
+      const thumbHtml = safePhoto
+        ? `<img src="${escapeHtml(safePhoto)}" alt="" class="w-14 h-12 rounded-xl object-cover shrink-0 border border-brand-dark/10 bg-brand-sand" />`
+        : "";
       return `
         <div class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-brand-cream/70 border border-brand-dark/10">
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5 mb-1">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${getCategoryClass(ev.categoria)}">${escapeHtml(ev.categoria)}</span>
-              <span class="text-[11px] text-brand-muted">${escapeHtml(dateInfo.formatted)} • ${escapeHtml(formatTime(ev.horario))}</span>
+          <div class="flex items-start gap-3 min-w-0">
+            ${thumbHtml}
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${getCategoryClass(ev.categoria)}">${escapeHtml(ev.categoria)}</span>
+                <span class="text-[11px] text-brand-muted">${escapeHtml(dateInfo.formatted)} • ${escapeHtml(formatTime(ev.horario))}</span>
+              </div>
+              <p class="text-sm font-bold text-brand-dark truncate">${escapeHtml(ev.titulo)}</p>
+              <p class="text-xs text-brand-muted truncate">${escapeHtml(ev.modalidade)} — ${escapeHtml(ev.local || "")}</p>
             </div>
-            <p class="text-sm font-bold text-brand-dark truncate">${escapeHtml(ev.titulo)}</p>
-            <p class="text-xs text-brand-muted truncate">${escapeHtml(ev.modalidade)} — ${escapeHtml(ev.local || "")}</p>
           </div>
           <button type="button" data-delete-evento="${escapeHtml(ev.id)}" data-item-title="${escapeHtml(ev.titulo)}" class="shrink-0 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-semibold border border-red-200 transition">
             Excluir
           </button>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderAdminParticipacoesList() {
+  const listEl = document.getElementById("admin-participacoes-list");
+  const countEl = document.getElementById("admin-participacoes-count");
+  if (!listEl) return;
+
+  const participacoes = state.eventosFirestore.filter(
+    (ev) => normalizeEventCategory(ev.categoria) === "Participação / Convidado"
+  );
+
+  if (countEl) {
+    countEl.textContent = `${participacoes.length} ${participacoes.length === 1 ? "item" : "itens"}`;
+  }
+
+  if (participacoes.length === 0) {
+    listEl.innerHTML = `
+      <div class="rounded-2xl bg-brand-beige border border-dashed border-brand-dark/20 p-5 text-sm text-brand-muted">
+        Nenhuma participação cadastrada ainda. Use o formulário ao lado para adicionar eventos, feiras ou mesas-redondas em que o LiterUFRA participa como convidado.
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = participacoes
+    .map((ev) => {
+      const dateInfo = formatEventDate(ev.data);
+      const horarioPart = ev.horario ? ` • ${formatTime(ev.horario)}` : "";
+      const safePhoto = sanitizeUrl(ev.imagemUrl || ev.fotoUrl || "");
+      const thumbHtml = safePhoto
+        ? `<img src="${escapeHtml(safePhoto)}" alt="" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-brand-dark/10 bg-brand-sand" />`
+        : "";
+      const isEditing = state.editingParticipacaoId === ev.id;
+      const highlightClass = isEditing
+        ? "bg-amber-50/70 border-[#A65B32]/50"
+        : "bg-brand-beige/70 border-brand-dark/10";
+
+      return `
+        <div class="flex items-start justify-between gap-3 p-3.5 rounded-2xl border ${highlightClass}">
+          <div class="flex items-start gap-3 min-w-0">
+            ${thumbHtml}
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border cat-participacao-convidado">Convidado</span>
+                <span class="text-[11px] text-brand-muted">${escapeHtml(dateInfo.formatted)}${escapeHtml(horarioPart)}</span>
+              </div>
+              <p class="text-sm font-bold text-brand-dark truncate">${escapeHtml(ev.titulo)}</p>
+              <p class="text-xs text-brand-muted truncate">${escapeHtml(ev.modalidade || "Presencial")} — ${escapeHtml(ev.local || "")}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-edit-participacao="${escapeHtml(ev.id)}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#1B4329] text-[#1B4329] hover:text-white text-xs font-semibold border border-[#1B4329]/20 transition">
+              Editar
+            </button>
+            <button type="button" data-delete-evento="${escapeHtml(ev.id)}" data-item-title="${escapeHtml(ev.titulo)}" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white text-xs font-semibold border border-red-200 transition">
+              Excluir
+            </button>
+          </div>
         </div>
       `;
     })
@@ -970,11 +1209,13 @@ function initFirestoreListeners() {
       state.eventosLoaded = true;
       renderEventos();
       renderAdminEventosList();
+      renderAdminParticipacoesList();
     },
     () => {
       state.eventosLoaded = true;
       renderEventos();
       renderAdminEventosList();
+      renderAdminParticipacoesList();
     }
   );
 
@@ -1038,6 +1279,242 @@ function initFirestoreListeners() {
       renderAdminGaleriaList();
     }
   );
+
+  // 5. Quem Somos / Conteúdo Institucional: configuracoes_site / quem_somos
+  const quemSomosRef = doc(db, "configuracoes_site", "quem_somos");
+  onSnapshot(
+    quemSomosRef,
+    (snapshot) => {
+      if (snapshot.exists()) {
+        renderQuemSomos(snapshot.data());
+      } else {
+        renderQuemSomos(FALLBACK_QUEM_SOMOS);
+      }
+    },
+    () => {
+      renderQuemSomos(FALLBACK_QUEM_SOMOS);
+    }
+  );
+}
+
+/* ==========================================================================
+   Renderização: Seção Quem Somos / Sobre Nós
+   ========================================================================== */
+
+function getInitials(name = "") {
+  const parts = String(name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "LU";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+function formatCuradoresText(list = []) {
+  return (Array.isArray(list) ? list : [])
+    .map((item) => `${item?.nome || ""} | ${item?.cargo || "Curador(a)"}`.trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+function parseCuradoresText(text = "") {
+  return String(text || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [nomeRaw, ...cargoParts] = line.split("|");
+      const nome = (nomeRaw || "").trim();
+      const cargo = cargoParts.join("|").trim() || "Curador(a)";
+      return { nome, cargo };
+    })
+    .filter((item) => item.nome);
+}
+
+function formatPilaresText(list = []) {
+  return (Array.isArray(list) ? list : [])
+    .map((item) =>
+      item?.titulo && item?.descricao
+        ? `${item.titulo}: ${item.descricao}`
+        : String(item?.titulo || item?.descricao || "").trim()
+    )
+    .filter(Boolean)
+    .join("\n");
+}
+
+function parsePilaresText(text = "") {
+  return String(text || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const colonIdx = line.indexOf(":");
+      if (colonIdx > 0) {
+        return {
+          titulo: line.slice(0, colonIdx).trim(),
+          descricao: line.slice(colonIdx + 1).trim()
+        };
+      }
+      return { titulo: "", descricao: line };
+    });
+}
+
+function renderQuemSomos(data) {
+  const curadoresList =
+    Array.isArray(data?.curadores) && data.curadores.length > 0
+      ? data.curadores
+      : FALLBACK_QUEM_SOMOS.curadores;
+
+  const pilaresList =
+    Array.isArray(data?.pilares) && data.pilares.length > 0
+      ? data.pilares
+      : FALLBACK_QUEM_SOMOS.pilares;
+
+  const qs = {
+    etiqueta: data?.etiqueta?.trim() || FALLBACK_QUEM_SOMOS.etiqueta,
+    titulo: data?.titulo?.trim() || FALLBACK_QUEM_SOMOS.titulo,
+    paragrafo1: data?.paragrafo1?.trim() || FALLBACK_QUEM_SOMOS.paragrafo1,
+    paragrafo2: data?.paragrafo2?.trim() || FALLBACK_QUEM_SOMOS.paragrafo2,
+    curadoresTitulo: data?.curadoresTitulo?.trim() || FALLBACK_QUEM_SOMOS.curadoresTitulo,
+    curadores: curadoresList,
+    boxSubtitulo: data?.boxSubtitulo?.trim() || FALLBACK_QUEM_SOMOS.boxSubtitulo,
+    boxTitulo: data?.boxTitulo?.trim() || FALLBACK_QUEM_SOMOS.boxTitulo,
+    pilares: pilaresList,
+    destaqueTitulo: data?.destaqueTitulo?.trim() || FALLBACK_QUEM_SOMOS.destaqueTitulo,
+    destaqueTexto: data?.destaqueTexto?.trim() || FALLBACK_QUEM_SOMOS.destaqueTexto,
+    imagemUrl: sanitizeUrl(data?.imagemUrl || "")
+  };
+
+  state.quemSomos = qs;
+
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+
+  setText("sobre-etiqueta", qs.etiqueta);
+  setText("sobre-titulo", qs.titulo);
+  setText("sobre-paragrafo-1", qs.paragrafo1);
+  setText("sobre-paragrafo-2", qs.paragrafo2);
+  setText("sobre-curadores-titulo", qs.curadoresTitulo);
+  setText("sobre-box-subtitulo", qs.boxSubtitulo);
+  setText("sobre-box-titulo", qs.boxTitulo);
+  setText("sobre-destaque-titulo", qs.destaqueTitulo);
+  setText("sobre-destaque-texto", qs.destaqueTexto);
+
+  // Cards de Curadores
+  const curadoresGrid = document.getElementById("sobre-curadores-grid");
+  if (curadoresGrid) {
+    const avatarStyles = [
+      "bg-brand-dark/10 text-brand-dark",
+      "bg-brand-leaf/15 text-brand-dark",
+      "bg-brand-terracotta/15 text-brand-terracotta"
+    ];
+    curadoresGrid.innerHTML = qs.curadores
+      .map((person, idx) => {
+        const badgeStyle = avatarStyles[idx % avatarStyles.length];
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-brand-dark/10 shadow-sm">
+            <div class="w-9 h-9 rounded-full ${badgeStyle} font-serif font-bold flex items-center justify-center mb-2.5">${escapeHtml(getInitials(person.nome))}</div>
+            <h3 class="font-serif font-bold text-brand-dark text-base">${escapeHtml(person.nome)}</h3>
+            <p class="text-xs text-brand-muted mt-0.5">${escapeHtml(person.cargo || "Curador(a)")}</p>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  // Lista de Pilares
+  const pilaresEl = document.getElementById("sobre-pilares-list");
+  if (pilaresEl) {
+    pilaresEl.innerHTML = qs.pilares
+      .map((pilar) => {
+        const contentHtml = pilar.titulo
+          ? `<strong>${escapeHtml(pilar.titulo)}:</strong> ${escapeHtml(pilar.descricao || "")}`
+          : escapeHtml(pilar.descricao || "");
+        return `
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-brand-leaf/35 text-emerald-200 flex items-center justify-center shrink-0 mt-0.5">✓</span>
+            <span>${contentHtml}</span>
+          </li>
+        `;
+      })
+      .join("");
+  }
+
+  // Foto institucional opcional
+  const imgWrapper = document.getElementById("sobre-imagem-wrapper");
+  const imgEl = document.getElementById("sobre-imagem-img");
+  if (imgWrapper && imgEl) {
+    if (qs.imagemUrl) {
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgWrapper.classList.add("hidden");
+      };
+      imgEl.src = qs.imagemUrl;
+      imgWrapper.classList.remove("hidden");
+    } else {
+      imgEl.src = "";
+      imgWrapper.classList.add("hidden");
+    }
+  }
+
+  populateQuemSomosForm(qs);
+}
+
+function populateQuemSomosForm(qs) {
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val || "";
+  };
+
+  setVal("qs-etiqueta", qs.etiqueta);
+  setVal("qs-titulo", qs.titulo);
+  setVal("qs-paragrafo-1", qs.paragrafo1);
+  setVal("qs-paragrafo-2", qs.paragrafo2);
+  setVal("qs-curadores-titulo", qs.curadoresTitulo);
+  setVal("qs-curadores", formatCuradoresText(qs.curadores));
+  setVal("qs-box-subtitulo", qs.boxSubtitulo);
+  setVal("qs-box-titulo", qs.boxTitulo);
+  setVal("qs-pilares", formatPilaresText(qs.pilares));
+  setVal("qs-destaque-titulo", qs.destaqueTitulo);
+  setVal("qs-destaque-texto", qs.destaqueTexto);
+
+  const fileInput = document.getElementById("qs-foto-file");
+  const urlInput = document.getElementById("qs-foto-url");
+  const clearBtn = document.getElementById("btn-clear-qs-foto");
+  const previewImg = document.getElementById("admin-qs-foto-preview");
+  const statusEl = document.getElementById("admin-qs-foto-status");
+
+  if (fileInput) fileInput.value = "";
+  const safeImg = sanitizeUrl(qs.imagemUrl || "");
+
+  if (safeImg.startsWith("data:image/")) {
+    state.pendingQuemSomosImageDataUrl = safeImg;
+    if (urlInput) urlInput.value = "";
+    clearBtn?.classList.remove("hidden");
+    applyGalleryImage(previewImg, safeImg, qs.titulo, "", 2);
+    if (statusEl) {
+      statusEl.textContent = "Foto atual carregada do banco. Envie outra imagem ou clique em Remover foto.";
+    }
+  } else if (safeImg) {
+    state.pendingQuemSomosImageDataUrl = "";
+    if (urlInput) urlInput.value = safeImg;
+    clearBtn?.classList.remove("hidden");
+    applyGalleryImage(previewImg, safeImg, qs.titulo, "", 2);
+    if (statusEl) {
+      statusEl.textContent = "Foto atual carregada via link direto.";
+    }
+  } else {
+    state.pendingQuemSomosImageDataUrl = "";
+    if (urlInput) urlInput.value = "";
+    clearBtn?.classList.add("hidden");
+    applyGalleryImage(previewImg, "", "Sem Foto", "Quem Somos", 2);
+    if (statusEl) {
+      statusEl.textContent = "Nenhuma foto definida — a seção mantém apenas os cartões editoriais.";
+    }
+  }
 }
 
 /* ==========================================================================
@@ -1363,6 +1840,8 @@ function updateAuthUI(user) {
   const navAdminText = document.getElementById("nav-admin-text");
   const footerAdminText = document.getElementById("footer-admin-text");
   const quickEditBtn = document.getElementById("btn-quick-edit-leitura");
+  const quickManagePartBtn = document.getElementById("btn-quick-manage-participacoes");
+  const quickEditSobreBtn = document.getElementById("btn-quick-edit-sobre");
   const toggleLabel = document.getElementById("toggle-admin-label");
 
   if (user) {
@@ -1375,7 +1854,10 @@ function updateAuthUI(user) {
     if (navAdminText) navAdminText.textContent = "Painel Admin";
     if (footerAdminText) footerAdminText.textContent = "Ir para Painel Administrativo";
     quickEditBtn?.classList.remove("hidden");
+    quickManagePartBtn?.classList.remove("hidden");
+    quickEditSobreBtn?.classList.remove("hidden");
     populateLeituraAdminForm(state.leituraAtual);
+    populateQuemSomosForm(state.quemSomos);
     startMensagensListener();
   } else {
     topbar?.classList.add("hidden");
@@ -1383,6 +1865,8 @@ function updateAuthUI(user) {
     if (navAdminText) navAdminText.textContent = "Acesso Restrito";
     if (footerAdminText) footerAdminText.textContent = "Acesso Restrito / Login Administrativo";
     quickEditBtn?.classList.add("hidden");
+    quickManagePartBtn?.classList.add("hidden");
+    quickEditSobreBtn?.classList.add("hidden");
     stopMensagensListener();
   }
 
@@ -1391,6 +1875,7 @@ function updateAuthUI(user) {
   renderEstante();
   renderGaleria();
   renderAdminEventosList();
+  renderAdminParticipacoesList();
   renderAdminLivrosList();
   renderAdminGaleriaList();
 }
@@ -1418,6 +1903,64 @@ function openAdminSection(tabName = null) {
 /* ==========================================================================
    Operações de Escrita no Firestore (Somente Administradora Autenticada)
    ========================================================================== */
+
+async function handleSaveQuemSomos(event) {
+  event.preventDefault();
+  if (!state.user) {
+    showToast("Faça login administrativo para editar a seção Quem Somos.", "error");
+    return;
+  }
+
+  const form = event.currentTarget;
+  const submitBtn = document.getElementById("btn-save-quem-somos");
+
+  const curadores = parseCuradoresText(form.curadoresTexto.value);
+  const pilares = parsePilaresText(form.pilaresTexto.value);
+  const imagemFinal = state.pendingQuemSomosImageDataUrl || form.imagemUrl?.value.trim() || "";
+
+  const payload = {
+    etiqueta: form.etiqueta.value.trim(),
+    titulo: form.titulo.value.trim(),
+    paragrafo1: form.paragrafo1.value.trim(),
+    paragrafo2: form.paragrafo2.value.trim(),
+    curadoresTitulo: form.curadoresTitulo.value.trim(),
+    curadores: curadores.length > 0 ? curadores : FALLBACK_QUEM_SOMOS.curadores,
+    boxSubtitulo: form.boxSubtitulo.value.trim(),
+    boxTitulo: form.boxTitulo.value.trim(),
+    pilares: pilares.length > 0 ? pilares : FALLBACK_QUEM_SOMOS.pilares,
+    destaqueTitulo: form.destaqueTitulo.value.trim(),
+    destaqueTexto: form.destaqueTexto.value.trim(),
+    imagemUrl: imagemFinal,
+    updatedAt: serverTimestamp(),
+    updatedBy: state.user.email || "admin"
+  };
+
+  if (!payload.titulo || !payload.paragrafo1 || !payload.paragrafo2) {
+    showToast("Preencha o título e os parágrafos principais da seção Quem Somos.", "error");
+    return;
+  }
+
+  try {
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Salvando alterações...";
+    }
+    await setDoc(doc(db, "configuracoes_site", "quem_somos"), payload, { merge: true });
+    showToast("Seção Quem Somos atualizada com sucesso!");
+  } catch (error) {
+    showToast(getFirebaseErrorMessage(error), "error");
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = `
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        Salvar Alterações
+      `;
+    }
+  }
+}
 
 async function handleSaveLeitura(event) {
   event.preventDefault();
@@ -1474,6 +2017,7 @@ async function handleAddEvento(event) {
 
   const form = event.currentTarget;
   const submitBtn = document.getElementById("btn-add-evento");
+  const imagemFinal = state.pendingEventoImageDataUrl || form.imagemUrl?.value.trim() || "";
   const payload = {
     titulo: form.titulo.value.trim(),
     categoria: form.categoria.value,
@@ -1482,6 +2026,7 @@ async function handleAddEvento(event) {
     horario: form.horario.value,
     local: form.local.value.trim(),
     descricao: form.descricao.value.trim(),
+    imagemUrl: imagemFinal,
     createdAt: serverTimestamp(),
     createdBy: state.user.email || "admin"
   };
@@ -1493,6 +2038,7 @@ async function handleAddEvento(event) {
     }
     await addDoc(collection(db, "eventos"), payload);
     form.reset();
+    resetEventoFotoUpload();
     showToast("Evento publicado na agenda do LiterUFRA!");
   } catch (error) {
     showToast(getFirebaseErrorMessage(error), "error");
@@ -1559,16 +2105,17 @@ async function handleAddFoto(event) {
 
   const form = event.currentTarget;
   const submitBtn = document.getElementById("btn-add-foto");
+  const imagemFinal = state.pendingGaleriaImageDataUrl || form.imagemUrl?.value.trim() || "";
   const payload = {
     titulo: form.titulo.value.trim(),
     data: form.data.value,
-    imagemUrl: form.imagemUrl.value.trim(),
+    imagemUrl: imagemFinal,
     createdAt: serverTimestamp(),
     createdBy: state.user.email || "admin"
   };
 
   if (!payload.titulo || !payload.data || !payload.imagemUrl) {
-    showToast("Preencha legenda, data e URL da imagem.", "error");
+    showToast("Preencha legenda, data e envie uma foto do dispositivo ou informe a URL.", "error");
     return;
   }
 
@@ -1579,8 +2126,7 @@ async function handleAddFoto(event) {
     }
     await addDoc(collection(db, "galeria_fotos"), payload);
     form.reset();
-    const previewImg = document.getElementById("admin-foto-preview");
-    applyGalleryImage(previewImg, "", "Prévia da Foto", "", 0);
+    resetGaleriaFotoUpload();
     showToast("Foto publicada na Galeria do LiterUFRA!");
   } catch (error) {
     showToast(getFirebaseErrorMessage(error), "error");
@@ -1594,6 +2140,41 @@ async function handleAddFoto(event) {
         Publicar Foto na Galeria
       `;
     }
+  }
+}
+
+function resetEventoFotoUpload() {
+  state.pendingEventoImageDataUrl = "";
+  const fileInput = document.getElementById("evento-foto-file");
+  const urlInput = document.getElementById("evento-foto-url");
+  const clearBtn = document.getElementById("btn-clear-evento-foto");
+  const previewImg = document.getElementById("admin-evento-foto-preview");
+  const statusEl = document.getElementById("admin-evento-foto-status");
+
+  if (fileInput) fileInput.value = "";
+  if (urlInput) urlInput.value = "";
+  clearBtn?.classList.add("hidden");
+  applyGalleryImage(previewImg, "", "Ilustração Padrão", "Evento LiterUFRA", 0);
+  if (statusEl) {
+    statusEl.textContent = "Nenhuma foto selecionada — será exibida a ilustração editorial padrão.";
+  }
+}
+
+function resetGaleriaFotoUpload() {
+  state.pendingGaleriaImageDataUrl = "";
+  const fileInput = document.getElementById("foto-file");
+  const urlInput = document.getElementById("foto-url");
+  const clearBtn = document.getElementById("btn-clear-foto-file");
+  const previewImg = document.getElementById("admin-foto-preview");
+  const statusEl = document.getElementById("admin-foto-status");
+
+  if (fileInput) fileInput.value = "";
+  if (urlInput) urlInput.value = "";
+  clearBtn?.classList.add("hidden");
+  applyGalleryImage(previewImg, "", "Prévia da Foto", "", 0);
+  if (statusEl) {
+    statusEl.textContent =
+      "Envie uma foto do computador/celular ou cole um link direto para visualizar a prévia antes de publicar.";
   }
 }
 
@@ -1675,10 +2256,200 @@ async function handleToggleMensagemLida(docId, currentlyLida) {
   }
 }
 
+function resetParticipacaoFotoUpload() {
+  state.pendingParticipacaoImageDataUrl = "";
+  const fileInput = document.getElementById("participacao-foto-file");
+  const urlInput = document.getElementById("participacao-foto-url");
+  const clearBtn = document.getElementById("btn-clear-participacao-foto");
+  const previewImg = document.getElementById("admin-participacao-foto-preview");
+  const statusEl = document.getElementById("admin-participacao-foto-status");
+
+  if (fileInput) fileInput.value = "";
+  if (urlInput) urlInput.value = "";
+  clearBtn?.classList.add("hidden");
+  applyGalleryImage(previewImg, "", "Sem Foto", "Evento Convidado", 1);
+  if (statusEl) {
+    statusEl.textContent = "Nenhuma foto selecionada — o card será exibido em formato compacto de texto.";
+  }
+}
+
+function resetParticipacaoForm() {
+  state.editingParticipacaoId = null;
+  const form = document.getElementById("form-participacao");
+  const titleEl = document.getElementById("participacao-form-title");
+  const submitBtn = document.getElementById("btn-save-participacao");
+  const cancelBtn = document.getElementById("btn-cancel-edit-participacao");
+
+  form?.reset();
+  resetParticipacaoFotoUpload();
+
+  if (titleEl) titleEl.textContent = "Adicionar Participação / Evento Convidado";
+  if (submitBtn) {
+    submitBtn.innerHTML = `
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Publicar Participação
+    `;
+  }
+  cancelBtn?.classList.add("hidden");
+  renderAdminParticipacoesList();
+}
+
+function startEditParticipacao(docId) {
+  const item = state.eventosFirestore.find((ev) => ev.id === docId);
+  if (!item) {
+    showToast("Participação não encontrada para edição.", "error");
+    return;
+  }
+
+  openAdminSection("participacoes");
+  state.editingParticipacaoId = item.id;
+
+  const tituloInput = document.getElementById("participacao-titulo");
+  const dataInput = document.getElementById("participacao-data");
+  const horarioInput = document.getElementById("participacao-horario");
+  const modalidadeSelect = document.getElementById("participacao-modalidade");
+  const localInput = document.getElementById("participacao-local");
+  const descInput = document.getElementById("participacao-descricao");
+  const fileInput = document.getElementById("participacao-foto-file");
+  const urlInput = document.getElementById("participacao-foto-url");
+  const clearBtn = document.getElementById("btn-clear-participacao-foto");
+  const previewImg = document.getElementById("admin-participacao-foto-preview");
+  const statusEl = document.getElementById("admin-participacao-foto-status");
+  const titleEl = document.getElementById("participacao-form-title");
+  const submitBtn = document.getElementById("btn-save-participacao");
+  const cancelBtn = document.getElementById("btn-cancel-edit-participacao");
+
+  if (tituloInput) tituloInput.value = item.titulo || "";
+  if (dataInput) dataInput.value = item.data || "";
+  if (horarioInput) horarioInput.value = item.horario || "";
+  if (modalidadeSelect) {
+    const modValue = item.modalidade || "Presencial (Externo)";
+    const hasOption = Array.from(modalidadeSelect.options).some((opt) => opt.value === modValue);
+    modalidadeSelect.value = hasOption ? modValue : "Presencial (Externo)";
+  }
+  if (localInput) localInput.value = item.local || item.localOuLink || "";
+  if (descInput) descInput.value = item.descricao || "";
+  if (fileInput) fileInput.value = "";
+
+  const existingPhoto = sanitizeUrl(item.imagemUrl || item.fotoUrl || "");
+  if (existingPhoto.startsWith("data:image/")) {
+    state.pendingParticipacaoImageDataUrl = existingPhoto;
+    if (urlInput) urlInput.value = "";
+    clearBtn?.classList.remove("hidden");
+    applyGalleryImage(previewImg, existingPhoto, item.titulo, "", 1);
+    if (statusEl) {
+      statusEl.textContent = "Foto atual carregada. Envie outro arquivo ou clique em Remover foto para alterar.";
+    }
+  } else if (existingPhoto) {
+    state.pendingParticipacaoImageDataUrl = "";
+    if (urlInput) urlInput.value = existingPhoto;
+    clearBtn?.classList.remove("hidden");
+    applyGalleryImage(previewImg, existingPhoto, item.titulo, "", 1);
+    if (statusEl) {
+      statusEl.textContent = "Foto atual carregada via link direto.";
+    }
+  } else {
+    resetParticipacaoFotoUpload();
+  }
+
+  if (titleEl) titleEl.textContent = "Editar Participação";
+  if (submitBtn) {
+    submitBtn.innerHTML = `
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+      </svg>
+      Salvar Alterações
+    `;
+  }
+  cancelBtn?.classList.remove("hidden");
+  renderAdminParticipacoesList();
+  window.setTimeout(() => tituloInput?.focus(), 200);
+}
+
+async function handleSaveParticipacao(event) {
+  event.preventDefault();
+  if (!state.user) {
+    showToast("Faça login administrativo para gerenciar participações.", "error");
+    return;
+  }
+
+  const form = event.currentTarget;
+  const submitBtn = document.getElementById("btn-save-participacao");
+  const isEditing = Boolean(state.editingParticipacaoId);
+  const imagemFinal = state.pendingParticipacaoImageDataUrl || form.imagemUrl?.value.trim() || "";
+
+  const basePayload = {
+    titulo: form.titulo.value.trim(),
+    categoria: "Participação / Convidado",
+    modalidade: form.modalidade.value,
+    data: form.data.value,
+    horario: form.horario.value || "",
+    local: form.local.value.trim(),
+    descricao: form.descricao.value.trim(),
+    imagemUrl: imagemFinal
+  };
+
+  if (!basePayload.titulo || !basePayload.data || !basePayload.local || !basePayload.descricao) {
+    showToast("Preencha título, data, local/instituição e descrição curta.", "error");
+    return;
+  }
+
+  try {
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = isEditing ? "Salvando alterações..." : "Publicando...";
+    }
+
+    if (isEditing) {
+      await updateDoc(doc(db, "eventos", state.editingParticipacaoId), {
+        ...basePayload,
+        updatedAt: serverTimestamp(),
+        updatedBy: state.user.email || "admin"
+      });
+      showToast("Participação atualizada com sucesso!");
+    } else {
+      await addDoc(collection(db, "eventos"), {
+        ...basePayload,
+        createdAt: serverTimestamp(),
+        createdBy: state.user.email || "admin"
+      });
+      showToast("Participação publicada em Eventos Convidados!");
+    }
+
+    resetParticipacaoForm();
+  } catch (error) {
+    showToast(getFirebaseErrorMessage(error), "error");
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      if (state.editingParticipacaoId) {
+        submitBtn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          Salvar Alterações
+        `;
+      } else {
+        submitBtn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Publicar Participação
+        `;
+      }
+    }
+  }
+}
+
 async function deleteFirestoreItem(collectionName, docId, successMessage) {
   if (!state.user) return;
   try {
     await deleteDoc(doc(db, collectionName, docId));
+    if (collectionName === "eventos" && state.editingParticipacaoId === docId) {
+      resetParticipacaoForm();
+    }
     showToast(successMessage);
   } catch (error) {
     showToast(getFirebaseErrorMessage(error), "error");
@@ -1869,28 +2640,300 @@ function initEventListeners() {
   leituraTituloInput?.addEventListener("input", updatePreview);
   leituraAutorInput?.addEventListener("input", updatePreview);
 
-  // Pré-visualização ao vivo da foto da Galeria no painel admin
+  // Upload direto e pré-visualização da foto do Evento no painel admin
+  const eventoFotoFileInput = document.getElementById("evento-foto-file");
+  const eventoFotoUrlInput = document.getElementById("evento-foto-url");
+  const eventoTituloInput = document.getElementById("evento-titulo");
+  const eventoFotoClearBtn = document.getElementById("btn-clear-evento-foto");
+  const eventoFotoPreview = document.getElementById("admin-evento-foto-preview");
+  const eventoFotoStatus = document.getElementById("admin-evento-foto-status");
+
+  const updateEventoFotoPreviewFromUrl = () => {
+    if (state.pendingEventoImageDataUrl) return;
+    const url = eventoFotoUrlInput?.value.trim() || "";
+    const titulo = eventoTituloInput?.value.trim() || "Ilustração Padrão";
+    applyGalleryImage(eventoFotoPreview, url, titulo, "Evento LiterUFRA", 0);
+    if (eventoFotoStatus) {
+      eventoFotoStatus.textContent = url
+        ? "Prévia carregada a partir do link direto informado."
+        : "Nenhuma foto selecionada — será exibida a ilustração editorial padrão.";
+    }
+  };
+
+  eventoFotoFileInput?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      state.pendingEventoImageDataUrl = "";
+      eventoFotoClearBtn?.classList.add("hidden");
+      updateEventoFotoPreviewFromUrl();
+      return;
+    }
+
+    if (eventoFotoStatus) {
+      eventoFotoStatus.textContent = "Otimizando imagem para publicação...";
+    }
+
+    try {
+      const compressed = await compressImageFileToDataUrl(file);
+      state.pendingEventoImageDataUrl = compressed.dataUrl;
+      if (eventoFotoUrlInput) eventoFotoUrlInput.value = "";
+      eventoFotoClearBtn?.classList.remove("hidden");
+      applyGalleryImage(eventoFotoPreview, compressed.dataUrl, file.name, "", 0);
+      if (eventoFotoStatus) {
+        eventoFotoStatus.textContent = `Foto pronta do dispositivo (${compressed.sizeKb} KB • ${compressed.width}×${compressed.height}px).`;
+      }
+    } catch (error) {
+      state.pendingEventoImageDataUrl = "";
+      if (eventoFotoFileInput) eventoFotoFileInput.value = "";
+      eventoFotoClearBtn?.classList.add("hidden");
+      updateEventoFotoPreviewFromUrl();
+      showToast(error?.message || "Não foi possível processar a imagem.", "error");
+    }
+  });
+
+  eventoFotoUrlInput?.addEventListener("input", () => {
+    if (state.pendingEventoImageDataUrl && eventoFotoUrlInput.value.trim()) {
+      state.pendingEventoImageDataUrl = "";
+      if (eventoFotoFileInput) eventoFotoFileInput.value = "";
+      eventoFotoClearBtn?.classList.add("hidden");
+    }
+    updateEventoFotoPreviewFromUrl();
+  });
+
+  eventoTituloInput?.addEventListener("input", updateEventoFotoPreviewFromUrl);
+  eventoFotoClearBtn?.addEventListener("click", () => {
+    state.pendingEventoImageDataUrl = "";
+    if (eventoFotoFileInput) eventoFotoFileInput.value = "";
+    eventoFotoClearBtn.classList.add("hidden");
+    updateEventoFotoPreviewFromUrl();
+  });
+  resetEventoFotoUpload();
+
+  // Upload direto e pré-visualização da foto da Galeria no painel admin
+  const fotoFileInput = document.getElementById("foto-file");
   const fotoUrlInput = document.getElementById("foto-url");
   const fotoTituloInput = document.getElementById("foto-titulo");
-  const updateFotoPreview = () => {
-    const previewImg = document.getElementById("admin-foto-preview");
+  const fotoClearBtn = document.getElementById("btn-clear-foto-file");
+  const fotoPreviewImg = document.getElementById("admin-foto-preview");
+  const fotoStatusEl = document.getElementById("admin-foto-status");
+
+  const updateFotoPreviewFromUrl = () => {
+    if (state.pendingGaleriaImageDataUrl) return;
+    const url = fotoUrlInput?.value.trim() || "";
     applyGalleryImage(
-      previewImg,
-      fotoUrlInput?.value || "",
-      fotoTituloInput?.value || "Prévia da Foto",
+      fotoPreviewImg,
+      url,
+      fotoTituloInput?.value.trim() || "Prévia da Foto",
       "",
       0
     );
+    if (fotoStatusEl) {
+      fotoStatusEl.textContent = url
+        ? "Prévia carregada a partir do link direto informado."
+        : "Envie uma foto do computador/celular ou cole um link direto para visualizar a prévia antes de publicar.";
+    }
   };
-  fotoUrlInput?.addEventListener("input", updateFotoPreview);
-  fotoTituloInput?.addEventListener("input", updateFotoPreview);
-  updateFotoPreview();
+
+  fotoFileInput?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      state.pendingGaleriaImageDataUrl = "";
+      fotoClearBtn?.classList.add("hidden");
+      updateFotoPreviewFromUrl();
+      return;
+    }
+
+    if (fotoStatusEl) {
+      fotoStatusEl.textContent = "Otimizando imagem para publicação...";
+    }
+
+    try {
+      const compressed = await compressImageFileToDataUrl(file);
+      state.pendingGaleriaImageDataUrl = compressed.dataUrl;
+      if (fotoUrlInput) fotoUrlInput.value = "";
+      fotoClearBtn?.classList.remove("hidden");
+      applyGalleryImage(fotoPreviewImg, compressed.dataUrl, file.name, "", 0);
+      if (fotoStatusEl) {
+        fotoStatusEl.textContent = `Foto pronta do dispositivo (${compressed.sizeKb} KB • ${compressed.width}×${compressed.height}px).`;
+      }
+    } catch (error) {
+      state.pendingGaleriaImageDataUrl = "";
+      if (fotoFileInput) fotoFileInput.value = "";
+      fotoClearBtn?.classList.add("hidden");
+      updateFotoPreviewFromUrl();
+      showToast(error?.message || "Não foi possível processar a imagem.", "error");
+    }
+  });
+
+  fotoUrlInput?.addEventListener("input", () => {
+    if (state.pendingGaleriaImageDataUrl && fotoUrlInput.value.trim()) {
+      state.pendingGaleriaImageDataUrl = "";
+      if (fotoFileInput) fotoFileInput.value = "";
+      fotoClearBtn?.classList.add("hidden");
+    }
+    updateFotoPreviewFromUrl();
+  });
+
+  fotoTituloInput?.addEventListener("input", updateFotoPreviewFromUrl);
+  fotoClearBtn?.addEventListener("click", () => {
+    state.pendingGaleriaImageDataUrl = "";
+    if (fotoFileInput) fotoFileInput.value = "";
+    fotoClearBtn.classList.add("hidden");
+    updateFotoPreviewFromUrl();
+  });
+  resetGaleriaFotoUpload();
+
+  // Upload direto e pré-visualização da foto de Participação no painel admin
+  const partFotoFileInput = document.getElementById("participacao-foto-file");
+  const partFotoUrlInput = document.getElementById("participacao-foto-url");
+  const partTituloInput = document.getElementById("participacao-titulo");
+  const partFotoClearBtn = document.getElementById("btn-clear-participacao-foto");
+  const partFotoPreview = document.getElementById("admin-participacao-foto-preview");
+  const partFotoStatus = document.getElementById("admin-participacao-foto-status");
+
+  const updateParticipacaoFotoPreviewFromUrl = () => {
+    if (state.pendingParticipacaoImageDataUrl) return;
+    const url = partFotoUrlInput?.value.trim() || "";
+    const titulo = partTituloInput?.value.trim() || "Sem Foto";
+    applyGalleryImage(partFotoPreview, url, titulo, "Evento Convidado", 1);
+    partFotoClearBtn?.classList.toggle("hidden", !url);
+    if (partFotoStatus) {
+      partFotoStatus.textContent = url
+        ? "Prévia carregada a partir do link direto informado."
+        : "Nenhuma foto selecionada — o card será exibido em formato compacto de texto.";
+    }
+  };
+
+  partFotoFileInput?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      state.pendingParticipacaoImageDataUrl = "";
+      updateParticipacaoFotoPreviewFromUrl();
+      return;
+    }
+
+    if (partFotoStatus) {
+      partFotoStatus.textContent = "Otimizando imagem para publicação...";
+    }
+
+    try {
+      const compressed = await compressImageFileToDataUrl(file);
+      state.pendingParticipacaoImageDataUrl = compressed.dataUrl;
+      if (partFotoUrlInput) partFotoUrlInput.value = "";
+      partFotoClearBtn?.classList.remove("hidden");
+      applyGalleryImage(partFotoPreview, compressed.dataUrl, file.name, "", 1);
+      if (partFotoStatus) {
+        partFotoStatus.textContent = `Foto pronta do dispositivo (${compressed.sizeKb} KB • ${compressed.width}×${compressed.height}px).`;
+      }
+    } catch (error) {
+      state.pendingParticipacaoImageDataUrl = "";
+      if (partFotoFileInput) partFotoFileInput.value = "";
+      updateParticipacaoFotoPreviewFromUrl();
+      showToast(error?.message || "Não foi possível processar a imagem.", "error");
+    }
+  });
+
+  partFotoUrlInput?.addEventListener("input", () => {
+    if (state.pendingParticipacaoImageDataUrl && partFotoUrlInput.value.trim()) {
+      state.pendingParticipacaoImageDataUrl = "";
+      if (partFotoFileInput) partFotoFileInput.value = "";
+    }
+    updateParticipacaoFotoPreviewFromUrl();
+  });
+
+  partTituloInput?.addEventListener("input", updateParticipacaoFotoPreviewFromUrl);
+  partFotoClearBtn?.addEventListener("click", () => {
+    resetParticipacaoFotoUpload();
+  });
+  resetParticipacaoFotoUpload();
+
+  // Botões rápidos de Participações e Quem Somos
+  document.getElementById("btn-quick-manage-participacoes")?.addEventListener("click", () => {
+    openAdminSection("participacoes");
+    window.setTimeout(() => document.getElementById("participacao-titulo")?.focus(), 250);
+  });
+  document.getElementById("btn-quick-edit-sobre")?.addEventListener("click", () => {
+    openAdminSection("quem-somos");
+    window.setTimeout(() => document.getElementById("qs-titulo")?.focus(), 250);
+  });
+  document.getElementById("btn-cancel-edit-participacao")?.addEventListener("click", resetParticipacaoForm);
+
+  // Upload direto e pré-visualização da foto opcional de Quem Somos
+  const qsFotoFileInput = document.getElementById("qs-foto-file");
+  const qsFotoUrlInput = document.getElementById("qs-foto-url");
+  const qsTituloInput = document.getElementById("qs-titulo");
+  const qsFotoClearBtn = document.getElementById("btn-clear-qs-foto");
+  const qsFotoPreview = document.getElementById("admin-qs-foto-preview");
+  const qsFotoStatus = document.getElementById("admin-qs-foto-status");
+
+  const updateQsFotoPreviewFromUrl = () => {
+    if (state.pendingQuemSomosImageDataUrl) return;
+    const url = qsFotoUrlInput?.value.trim() || "";
+    const titulo = qsTituloInput?.value.trim() || "Sem Foto";
+    applyGalleryImage(qsFotoPreview, url, titulo, "Quem Somos", 2);
+    qsFotoClearBtn?.classList.toggle("hidden", !url);
+    if (qsFotoStatus) {
+      qsFotoStatus.textContent = url
+        ? "Prévia carregada a partir do link direto informado."
+        : "Nenhuma foto definida — a seção mantém apenas os cartões editoriais.";
+    }
+  };
+
+  qsFotoFileInput?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      state.pendingQuemSomosImageDataUrl = "";
+      updateQsFotoPreviewFromUrl();
+      return;
+    }
+
+    if (qsFotoStatus) {
+      qsFotoStatus.textContent = "Otimizando imagem para publicação...";
+    }
+
+    try {
+      const compressed = await compressImageFileToDataUrl(file);
+      state.pendingQuemSomosImageDataUrl = compressed.dataUrl;
+      if (qsFotoUrlInput) qsFotoUrlInput.value = "";
+      qsFotoClearBtn?.classList.remove("hidden");
+      applyGalleryImage(qsFotoPreview, compressed.dataUrl, file.name, "", 2);
+      if (qsFotoStatus) {
+        qsFotoStatus.textContent = `Foto pronta do dispositivo (${compressed.sizeKb} KB • ${compressed.width}×${compressed.height}px).`;
+      }
+    } catch (error) {
+      state.pendingQuemSomosImageDataUrl = "";
+      if (qsFotoFileInput) qsFotoFileInput.value = "";
+      updateQsFotoPreviewFromUrl();
+      showToast(error?.message || "Não foi possível processar a imagem.", "error");
+    }
+  });
+
+  qsFotoUrlInput?.addEventListener("input", () => {
+    if (state.pendingQuemSomosImageDataUrl && qsFotoUrlInput.value.trim()) {
+      state.pendingQuemSomosImageDataUrl = "";
+      if (qsFotoFileInput) qsFotoFileInput.value = "";
+    }
+    updateQsFotoPreviewFromUrl();
+  });
+
+  qsFotoClearBtn?.addEventListener("click", () => {
+    state.pendingQuemSomosImageDataUrl = "";
+    if (qsFotoFileInput) qsFotoFileInput.value = "";
+    if (qsFotoUrlInput) qsFotoUrlInput.value = "";
+    qsFotoClearBtn.classList.add("hidden");
+    applyGalleryImage(qsFotoPreview, "", "Sem Foto", "Quem Somos", 2);
+    if (qsFotoStatus) {
+      qsFotoStatus.textContent = "Foto removida — salve as alterações para aplicar na página.";
+    }
+  });
 
   // Submissão dos formulários administrativos e público de contato
   document.getElementById("form-leitura-atual")?.addEventListener("submit", handleSaveLeitura);
   document.getElementById("form-novo-evento")?.addEventListener("submit", handleAddEvento);
+  document.getElementById("form-participacao")?.addEventListener("submit", handleSaveParticipacao);
   document.getElementById("form-novo-livro")?.addEventListener("submit", handleAddLivro);
   document.getElementById("form-nova-foto")?.addEventListener("submit", handleAddFoto);
+  document.getElementById("form-quem-somos")?.addEventListener("submit", handleSaveQuemSomos);
   document.getElementById("form-contato")?.addEventListener("submit", handleSendContato);
 
   // Controles do Lightbox
@@ -1914,8 +2957,14 @@ function initEventListeners() {
     renderEstante();
   });
 
-  // Delegação de cliques para excluir eventos ou livros
+  // Delegação de cliques para editar/excluir eventos, participações, livros, fotos e mensagens
   document.addEventListener("click", (e) => {
+    const editParticipacaoBtn = e.target.closest("[data-edit-participacao]");
+    if (editParticipacaoBtn) {
+      startEditParticipacao(editParticipacaoBtn.dataset.editParticipacao);
+      return;
+    }
+
     const deleteEventoBtn = e.target.closest("[data-delete-evento]");
     if (deleteEventoBtn) {
       const id = deleteEventoBtn.dataset.deleteEvento;
@@ -2016,6 +3065,7 @@ function bootstrap() {
   initEventListeners();
   setAdminTab("leitura");
   renderLeituraAtual(FALLBACK_LEITURA);
+  renderQuemSomos(FALLBACK_QUEM_SOMOS);
 
   // Monitora estado de autenticação do Firebase
   onAuthStateChanged(auth, (user) => {

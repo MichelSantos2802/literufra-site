@@ -108,33 +108,45 @@ h1, h2, h3, h4, .font-serif-editorial {
     0 4px 10px rgba(27, 67, 41, 0.1);
 }
 
-/* Selo Editora Rocco (emblema circular recortado branco + etiqueta terracota) */
+/* Selo Editora Rocco (emblema circular com logo oficial + etiqueta terracota) */
 .rocco-seal-wrapper {
   display: inline-flex;
   align-items: center;
-  filter: drop-shadow(0 6px 14px rgba(166, 91, 50, 0.2));
+  max-width: 100%;
+  filter: drop-shadow(0 6px 14px rgba(166, 91, 50, 0.22));
 }
 
 .rocco-emblem-circle {
   position: relative;
   z-index: 2;
-  width: 3.35rem;
-  height: 3.35rem;
+  width: 3.5rem;
+  height: 3.5rem;
   border-radius: 9999px;
-  background-color: #FFFFFF;
-  border: 3px solid var(--brand-terracotta);
-  box-shadow: 0 0 0 3px var(--brand-beige);
+  background-color: #C4161C;
+  border: 2.5px solid #FFFFFF;
+  box-shadow:
+    0 0 0 2px var(--brand-terracotta),
+    0 0 0 5px var(--brand-beige);
+  overflow: hidden;
+  padding: 0.125rem;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
+@media (min-width: 640px) {
+  .rocco-emblem-circle {
+    width: 4rem;
+    height: 4rem;
+  }
+}
+
 .rocco-ribbon-label {
   position: relative;
   z-index: 1;
   margin-left: -0.95rem;
-  padding: 0.62rem 1.25rem 0.62rem 1.55rem;
+  padding: 0.62rem 1.25rem 0.62rem 1.65rem;
   border-radius: 0 9999px 9999px 0;
   background-color: var(--brand-terracotta);
   color: #FFFFFF;
